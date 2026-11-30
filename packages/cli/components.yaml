@@ -1224,7 +1224,7 @@ components:
     mainFile: "call-journey-panel.tsx"
 
   call-journey-json-modal:
-    description: "The dialog opened from CallDetailPanel's 'View Detailed Logs' action — a read-only viewer for a call's raw JSON logs with a copy-to-clipboard button"
+    description: "The dialog opened from CallDetailPanel's 'Audit Logs' action — a read-only viewer for a call's raw JSON logs with a copy-to-clipboard button"
     category: custom
     dependencies:
       - "lucide-react"

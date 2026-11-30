@@ -9,7 +9,7 @@ const COPIED_RESET_MS = 2000;
 
 /**
  * CallJourneyJsonModal shows the raw JSON payload behind a call's detailed
- * logs, opened from CallDetailPanel's "View Detailed Logs" action. It's a
+ * logs, opened from CallDetailPanel's "Audit Logs" action. It's a
  * simple read-only viewer with a copy-to-clipboard button — the parent owns
  * what JSON is shown.
  *

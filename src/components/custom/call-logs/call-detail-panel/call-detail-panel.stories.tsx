@@ -106,7 +106,7 @@ const meta: Meta<typeof CallDetailPanel> = {
         component: `
 CallDetailPanel is a slide-out side panel launched from a call log row. It shows recording playback with a waveform, an AI-generated summary, and a playback speed control, and two fixed tabs — Participants (a detailed event timeline) and Notes — plus a footer with Callback / Edit Contact (or Add Contact) / Block Caller actions. The contact action swaps based on \`callerName\`: "Edit Contact" when a name is already saved for this caller, "Add Contact" when it isn't. The panel is fully controlled via \`activeTab\`/\`onTabChange\` and \`noteDraft\`/\`onNoteDraftChange\` and holds no internal state — drop it into a consumer-provided slide-out/drawer container, it fills the available width and height.
 
-This is a different component from \`CallJourneyPanel\`, which is the full standalone timeline destination reached via the "View Detailed Logs" link inside the Call log tab.
+This is a different component from \`CallJourneyPanel\`, which is the full standalone timeline destination reached via the "Audit Logs" link inside the Call log tab.
 
 ### Installation
 
@@ -201,7 +201,7 @@ import { CallDetailPanel } from "@/components/custom/call-logs/call-detail-panel
     <tr style="border-bottom: 1px solid #E9EAEB;">
       <td style="padding: 12px 16px;">Text Link</td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">--semantic-text-link</code></td>
-      <td style="padding: 12px 16px;">"View Detailed Logs" link</td>
+      <td style="padding: 12px 16px;">"Audit Logs" link</td>
       <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #4275D6; border-radius: 6px; border: 1px solid #E9EAEB;"></div></td>
     </tr>
     <tr style="border-bottom: 1px solid #E9EAEB;">

@@ -204,7 +204,7 @@ function CallLogTabContent({
         onClick={onViewDetailedLogs}
         className="self-start text-sm font-semibold text-semantic-text-link hover:underline"
       >
-        View Detailed Logs
+        Audit Logs
       </button>
     </div>
   );
@@ -220,7 +220,7 @@ function CallLogTabContent({
  * fills the available width and height.
  *
  * This is a different component from `CallJourneyPanel`, which is the full
- * standalone timeline destination reached via the "View Detailed Logs" link
+ * standalone timeline destination reached via the "Audit Logs" link
  * inside the Participants tab.
  *
  * The footer's contact action swaps based on `callerName`: "Edit Contact"

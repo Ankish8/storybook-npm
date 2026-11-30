@@ -114,12 +114,12 @@ describe("CallDetailPanel", () => {
     expect(
       screen.getByPlaceholderText('Write notes about this call. Press "Enter" to save.')
     ).toBeInTheDocument();
-    expect(screen.queryByText("View Detailed Logs")).not.toBeInTheDocument();
+    expect(screen.queryByText("Audit Logs")).not.toBeInTheDocument();
   });
 
   it("renders Call log tab content when activeTab is 'call-log'", () => {
     render(<CallDetailPanel {...defaultProps} activeTab="call-log" />);
-    expect(screen.getByText("View Detailed Logs")).toBeInTheDocument();
+    expect(screen.getByText("Audit Logs")).toBeInTheDocument();
     expect(
       screen.queryByPlaceholderText('Write notes about this call. Press "Enter" to save.')
     ).not.toBeInTheDocument();
@@ -303,7 +303,7 @@ describe("CallDetailPanel", () => {
     expect(otherTitle?.querySelector("svg")).not.toBeInTheDocument();
   });
 
-  it("calls onViewDetailedLogs when 'View Detailed Logs' is clicked", () => {
+  it("calls onViewDetailedLogs when 'Audit Logs' is clicked", () => {
     const onViewDetailedLogs = vi.fn();
     render(
       <CallDetailPanel
@@ -312,7 +312,7 @@ describe("CallDetailPanel", () => {
         onViewDetailedLogs={onViewDetailedLogs}
       />
     );
-    fireEvent.click(screen.getByText("View Detailed Logs"));
+    fireEvent.click(screen.getByText("Audit Logs"));
     expect(onViewDetailedLogs).toHaveBeenCalledTimes(1);
   });
 

@@ -36,7 +36,7 @@ const SAMPLE_JSON = JSON.stringify(SAMPLE_CALL_JOURNEY_LOG, null, 2);
 /**
  * CallJourneyJsonModal is fully controlled (`open` / `onOpenChange`), so this
  * wrapper owns the open state locally and renders a trigger button —
- * mirroring how "View Detailed Logs" in CallDetailPanel would open it.
+ * mirroring how "Audit Logs" in CallDetailPanel would open it.
  */
 function CallJourneyJsonModalDemo({ onOpenChange, ...props }: CallJourneyJsonModalProps) {
   const [open, setOpen] = React.useState(props.open);
@@ -44,7 +44,7 @@ function CallJourneyJsonModalDemo({ onOpenChange, ...props }: CallJourneyJsonMod
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
-        View Detailed Logs
+        Audit Logs
       </Button>
       <CallJourneyJsonModal
         {...props}
@@ -66,7 +66,7 @@ const meta: Meta<typeof CallJourneyJsonModal> = {
     docs: {
       description: {
         component: `
-The dialog opened from CallDetailPanel's "View Detailed Logs" action — a read-only viewer for the raw JSON behind a call's detailed logs, with a copy-to-clipboard button. The parent owns what JSON is shown; this component only displays it.
+The dialog opened from CallDetailPanel's "Audit Logs" action — a read-only viewer for the raw JSON behind a call's detailed logs, with a copy-to-clipboard button. The parent owns what JSON is shown; this component only displays it.
 
 ### Installation
 
