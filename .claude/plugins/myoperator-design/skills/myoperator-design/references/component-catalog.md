@@ -835,7 +835,7 @@ import { Mail } from "lucide-react"
 ---
 
 ### CallJourneyJsonModal
-> The dialog opened from CallDetailPanel's 'View Detailed Logs' action — a read-only viewer for a call's raw JSON logs with a copy-to-clipboard button
+> The dialog opened from CallDetailPanel's 'Audit Logs' action — a read-only viewer for a call's raw JSON logs with a copy-to-clipboard button
 
 **Install**: `npx myoperator-ui add call-journey-json-modal`
 **Requires**: `dialog` (auto-installed)
