@@ -330,7 +330,12 @@ const CallDetailPanel = React.forwardRef(
         {/* Scrollable middle */}
         <div className="flex flex-1 flex-col overflow-y-auto">
           {/* Recording */}
-          <div className="flex flex-col gap-3 border-b border-solid border-semantic-border-layout p-4">
+          <div
+            className={cn(
+              "flex flex-col gap-3 p-4",
+              !aiSummary && "border-b border-solid border-semantic-border-layout"
+            )}
+          >
             <span className="text-sm font-semibold text-semantic-text-secondary">Recording</span>
             <div className="flex items-center gap-3">
               <button
@@ -379,7 +384,7 @@ const CallDetailPanel = React.forwardRef(
 
           {/* AI summary */}
           {aiSummary && (
-            <div className="border-b border-solid border-semantic-border-layout p-4">
+            <div className="p-4 pt-0">
               <div className="flex flex-col gap-1.5 rounded-lg border border-solid border-semantic-border-layout bg-semantic-info-surface p-3">
                 <span className="text-sm font-semibold text-semantic-text-primary">
                   AI Summary
