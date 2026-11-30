@@ -189,7 +189,7 @@ import { CallDetailPanel } from "@/components/custom/call-logs/call-detail-panel
     <tr style="border-bottom: 1px solid #E9EAEB;">
       <td style="padding: 12px 16px;">Text Muted</td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">--semantic-text-muted</code></td>
-      <td style="padding: 12px 16px;">Note author/timestamp, close/download icons, inactive tab label, call-log timestamps and duration pill text, total time label</td>
+      <td style="padding: 12px 16px;">Note author/timestamp, close/download icons, playback speed label, inactive tab label, call-log timestamps and duration pill text, total time label</td>
       <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #717680; border-radius: 6px; border: 1px solid #E9EAEB;"></div></td>
     </tr>
     <tr style="border-bottom: 1px solid #E9EAEB;">

@@ -356,7 +356,7 @@ const CallDetailPanel = React.forwardRef(
                 type="button"
                 aria-label={`Playback speed ${playbackSpeed}x`}
                 onClick={() => onPlaybackSpeedChange?.(getNextPlaybackSpeed(playbackSpeed))}
-                className="flex h-8 min-w-9 shrink-0 items-center justify-center rounded px-1.5 text-sm font-semibold text-semantic-text-secondary hover:bg-semantic-bg-hover"
+                className="flex h-8 min-w-9 shrink-0 items-center justify-center rounded px-1.5 text-sm font-semibold text-semantic-text-muted hover:bg-semantic-bg-hover"
               >
                 {playbackSpeed}x
               </button>
