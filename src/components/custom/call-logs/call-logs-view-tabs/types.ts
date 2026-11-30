@@ -17,7 +17,7 @@ export interface CallLogsViewTabsProps extends React.HTMLAttributes<HTMLDivEleme
   /** Built-in views plus any user-saved filter presets, in display order */
   tabs: CallLogsViewTab[];
   /** id of the currently active tab */
-  activeTabId: string;
+  activeTabId: string; 
   /** Called when a tab is clicked to make it active */
   onTabChange: (id: string) => void;
   /** Called when a removable tab's remove (×) button is clicked */
