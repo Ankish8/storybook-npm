@@ -923,7 +923,7 @@ import { Mail } from "lucide-react"
 ---
 
 ### CallDetailPanel
-> A slide-out side panel showing call recording playback with a waveform, an AI-generated summary, and Notes/Call-log tabs
+> A slide-out side panel showing call recording playback with a waveform, an AI-generated summary, and Participants/Notes tabs
 
 **Install**: `npx myoperator-ui add call-detail-panel`
 **Requires**: `textarea`, `button` (auto-installed)
