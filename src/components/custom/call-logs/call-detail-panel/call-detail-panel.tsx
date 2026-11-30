@@ -45,7 +45,7 @@ function Waveform({ amplitudes, playedRatio }: { amplitudes: number[]; playedRat
     <div
       role="img"
       aria-label="Waveform"
-      className="flex h-[30px] min-w-0 flex-1 items-center justify-between gap-0.5 overflow-hidden"
+      className="flex h-[30px] min-w-0 flex-1 items-center justify-between gap-[0.5%] overflow-hidden"
     >
       {amplitudes.map((amplitude, index) => {
         const height = `${Math.min(1, Math.max(0, amplitude)) * 100}%`;
@@ -356,7 +356,7 @@ const CallDetailPanel = React.forwardRef(
                 type="button"
                 aria-label={`Playback speed ${playbackSpeed}x`}
                 onClick={() => onPlaybackSpeedChange?.(getNextPlaybackSpeed(playbackSpeed))}
-                className="flex h-8 min-w-9 shrink-0 items-center justify-center rounded px-1.5 text-xs font-semibold text-semantic-text-secondary hover:bg-semantic-bg-hover"
+                className="flex h-8 min-w-9 shrink-0 items-center justify-center rounded px-1.5 text-sm font-semibold text-semantic-text-secondary hover:bg-semantic-bg-hover"
               >
                 {playbackSpeed}x
               </button>
@@ -437,11 +437,11 @@ const CallDetailPanel = React.forwardRef(
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-[18px] border-t border-solid border-semantic-border-layout p-4">
+        <div className="flex flex-wrap items-center gap-2 border-t border-solid border-semantic-border-layout p-4">
           <Button
             type="button"
             variant="outline"
-            className="h-10 flex-1 [&_svg]:size-[18px]"
+            className="h-10 min-w-max flex-1 px-2 [&_svg]:size-[18px]"
             leftIcon={<Phone aria-hidden="true" />}
             onClick={onCallback}
           >
@@ -451,7 +451,7 @@ const CallDetailPanel = React.forwardRef(
             <Button
               type="button"
               variant="outline"
-              className="h-10 flex-1 [&_svg]:size-[18px]"
+              className="h-10 min-w-max flex-1 px-2 [&_svg]:size-[18px]"
               leftIcon={<Pencil aria-hidden="true" />}
               onClick={onEditContact}
             >
@@ -461,7 +461,7 @@ const CallDetailPanel = React.forwardRef(
             <Button
               type="button"
               variant="outline"
-              className="h-10 flex-1 [&_svg]:size-[18px]"
+              className="h-10 min-w-max flex-1 px-2 [&_svg]:size-[18px]"
               leftIcon={<UserPlus aria-hidden="true" />}
               onClick={onAddContact}
             >
@@ -471,7 +471,7 @@ const CallDetailPanel = React.forwardRef(
           <Button
             type="button"
             variant="outline"
-            className="h-10 flex-1 text-semantic-error-primary [&_svg]:size-[18px]"
+            className="h-10 min-w-max flex-1 px-2 text-semantic-error-primary [&_svg]:size-[18px]"
             leftIcon={<Ban aria-hidden="true" />}
             onClick={onBlockCaller}
           >

@@ -4,12 +4,13 @@ import { fn } from "storybook/test";
 import { CallDetailPanel } from "./call-detail-panel";
 import type { CallDetailLogEntry, CallDetailNote, CallDetailPanelProps } from "./types";
 
-/** Fixed-width, fixed-height bordered container that mimics the slide-out drawer the panel is designed to live in. */
+/** Bordered container, up to 530px wide, that mimics the slide-out drawer the panel is designed to live in. */
 function PanelContainer({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={{
-        width: 530,
+        width: "100%",
+        maxWidth: 530,
         height: 750,
         border: "1px solid #E9EAEB",
         borderRadius: 8,
