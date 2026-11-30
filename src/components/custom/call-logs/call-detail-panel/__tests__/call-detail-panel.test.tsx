@@ -89,22 +89,22 @@ describe("CallDetailPanel", () => {
 
   /* ── AI summary ── */
 
-  it("renders the AI Call Summary card when aiSummary is provided", () => {
+  it("renders the AI Summary card when aiSummary is provided", () => {
     render(
       <CallDetailPanel
         {...defaultProps}
         aiSummary="Customer called about a billing discrepancy."
       />
     );
-    expect(screen.getByText("AI Call Summary")).toBeInTheDocument();
+    expect(screen.getByText("AI Summary")).toBeInTheDocument();
     expect(
       screen.getByText("Customer called about a billing discrepancy.")
     ).toBeInTheDocument();
   });
 
-  it("does not render the AI Call Summary card when aiSummary is omitted", () => {
+  it("does not render the AI Summary card when aiSummary is omitted", () => {
     render(<CallDetailPanel {...defaultProps} />);
-    expect(screen.queryByText("AI Call Summary")).not.toBeInTheDocument();
+    expect(screen.queryByText("AI Summary")).not.toBeInTheDocument();
   });
 
   /* ── tabs ── */
@@ -125,18 +125,56 @@ describe("CallDetailPanel", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("calls onTabChange with 'call-log' when the Participants on call tab is clicked", () => {
+  it("calls onTabChange with 'call-log' when the Participants tab is clicked", () => {
     const onTabChange = vi.fn();
     render(<CallDetailPanel {...defaultProps} activeTab="notes" onTabChange={onTabChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "Participants on call" }));
+    fireEvent.click(screen.getByRole("button", { name: "Participants" }));
     expect(onTabChange).toHaveBeenCalledWith("call-log");
   });
 
   it("calls onTabChange with 'notes' when the Notes tab is clicked", () => {
     const onTabChange = vi.fn();
     render(<CallDetailPanel {...defaultProps} activeTab="call-log" onTabChange={onTabChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "Notes" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Notes/ }));
     expect(onTabChange).toHaveBeenCalledWith("notes");
+  });
+
+  it("shows the Participants tab before the Notes tab, with the note count", () => {
+    const notes = [
+      { author: "A", timestamp: "now", text: "one" },
+      { author: "B", timestamp: "now", text: "two" },
+    ];
+    render(<CallDetailPanel {...defaultProps} notes={notes} />);
+    const participants = screen.getByRole("button", { name: "Participants" });
+    const notesTab = screen.getByRole("button", { name: "Notes (2)" });
+    expect(
+      participants.compareDocumentPosition(notesTab) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  /* ── playback speed ── */
+
+  it("shows 1x as the default playback speed", () => {
+    render(<CallDetailPanel {...defaultProps} />);
+    expect(screen.getByRole("button", { name: "Playback speed 1x" })).toHaveTextContent("1x");
+  });
+
+  it.each([
+    [1, 1.5],
+    [1.5, 2],
+    [2, 1],
+    [1.25, 1.5],
+  ])("switches from %sx to %sx on click", (current, next) => {
+    const onPlaybackSpeedChange = vi.fn();
+    render(
+      <CallDetailPanel
+        {...defaultProps}
+        playbackSpeed={current}
+        onPlaybackSpeedChange={onPlaybackSpeedChange}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: `Playback speed ${current}x` }));
+    expect(onPlaybackSpeedChange).toHaveBeenCalledWith(next);
   });
 
   /* ── notes tab ── */

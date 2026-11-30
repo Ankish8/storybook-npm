@@ -38,15 +38,24 @@ function CallDetailPanelDemo({
   onNoteDraftChange,
   isFavorite,
   onToggleFavorite,
+  playbackSpeed,
+  onPlaybackSpeedChange,
   ...props
 }: CallDetailPanelProps) {
   const [tab, setTab] = React.useState<CallDetailPanelProps["activeTab"]>(activeTab);
   const [draft, setDraft] = React.useState(noteDraft ?? "");
   const [favorite, setFavorite] = React.useState(isFavorite ?? false);
 
+  const [speed, setSpeed] = React.useState(playbackSpeed ?? 1);
+
   return (
     <CallDetailPanel
       {...props}
+      playbackSpeed={speed}
+      onPlaybackSpeedChange={(next) => {
+        setSpeed(next);
+        onPlaybackSpeedChange?.(next);
+      }}
       activeTab={tab}
       onTabChange={(next) => {
         setTab(next);
@@ -94,7 +103,7 @@ const meta: Meta<typeof CallDetailPanel> = {
     docs: {
       description: {
         component: `
-CallDetailPanel is a slide-out side panel launched from a call log row. It shows recording playback with a waveform, an AI-generated summary, and two fixed tabs — Notes and Call log (a detailed event timeline) — plus a footer with Callback / Edit Contact (or Add Contact) / Block Caller actions. The contact action swaps based on \`callerName\`: "Edit Contact" when a name is already saved for this caller, "Add Contact" when it isn't. The panel is fully controlled via \`activeTab\`/\`onTabChange\` and \`noteDraft\`/\`onNoteDraftChange\` and holds no internal state — drop it into a consumer-provided slide-out/drawer container, it fills the available width and height.
+CallDetailPanel is a slide-out side panel launched from a call log row. It shows recording playback with a waveform, an AI-generated summary, and a playback speed control, and two fixed tabs — Participants (a detailed event timeline) and Notes — plus a footer with Callback / Edit Contact (or Add Contact) / Block Caller actions. The contact action swaps based on \`callerName\`: "Edit Contact" when a name is already saved for this caller, "Add Contact" when it isn't. The panel is fully controlled via \`activeTab\`/\`onTabChange\` and \`noteDraft\`/\`onNoteDraftChange\` and holds no internal state — drop it into a consumer-provided slide-out/drawer container, it fills the available width and height.
 
 This is a different component from \`CallJourneyPanel\`, which is the full standalone timeline destination reached via the "View Detailed Logs" link inside the Call log tab.
 
@@ -161,7 +170,7 @@ import { CallDetailPanel } from "@/components/custom/call-logs/call-detail-panel
     <tr style="border-bottom: 1px solid #E9EAEB;">
       <td style="padding: 12px 16px;">Info Surface</td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">--semantic-info-surface</code></td>
-      <td style="padding: 12px 16px;">AI Call Summary card background</td>
+      <td style="padding: 12px 16px;">AI Summary card background</td>
       <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #ECF1FB; border-radius: 6px; border: 1px solid #E9EAEB;"></div></td>
     </tr>
     <tr style="border-bottom: 1px solid #E9EAEB;">
@@ -233,6 +242,7 @@ import { CallDetailPanel } from "@/components/custom/call-logs/call-detail-panel
     onTogglePlay: { action: "togglePlay" },
     onDownload: { action: "download" },
     onTabChange: { action: "tabChange" },
+    onPlaybackSpeedChange: { action: "playbackSpeedChange" },
     onNoteDraftChange: { action: "noteDraftChange" },
     onSaveNote: { action: "saveNote" },
     onViewDetailedLogs: { action: "viewDetailedLogs" },
@@ -345,7 +355,8 @@ export const WithoutSummary: Story = {
     totalTime: "3:12",
     isPlaying: true,
     playedRatio: 0.33,
-    activeTab: "notes",
+    activeTab: "call-log",
+    logEntries: callLogEntries,
     notes: defaultNotes,
   },
   render: (args) => (
@@ -357,7 +368,7 @@ export const WithoutSummary: Story = {
     docs: {
       description: {
         story:
-          "No `aiSummary` provided — the AI Call Summary card correctly does not render at all, rather than rendering empty.",
+          "No `aiSummary` provided — the AI Summary card correctly does not render at all, rather than rendering empty.",
       },
     },
   },

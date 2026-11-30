@@ -32,6 +32,10 @@ export interface CallDetailPanelProps extends React.HTMLAttributes<HTMLDivElemen
   isPlaying?: boolean;
   onTogglePlay?: () => void;
   onDownload?: () => void;
+  /** Current playback speed multiplier shown on the speed control, e.g. 1.5. Defaults to 1. */
+  playbackSpeed?: number;
+  /** Called with the next speed (1 → 1.5 → 2 → 1) when the speed button is clicked — apply it to your audio element's `playbackRate` */
+  onPlaybackSpeedChange?: (speed: number) => void;
   /**
    * Waveform amplitude data as an array of numbers between 0 and 1 (bar heights).
    * Provide real data from the consumer — do NOT hardcode a specific waveform shape

@@ -1373,7 +1373,7 @@ components:
     mainFile: "recording-playback-bar.tsx"
 
   call-detail-panel:
-    description: "A slide-out side panel showing call recording playback with a waveform, an AI-generated summary, and Notes/Call-log tabs"
+    description: "A slide-out side panel showing call recording playback with a waveform, an AI-generated summary, and Participants/Notes tabs"
     category: custom
     dependencies:
       - "lucide-react"

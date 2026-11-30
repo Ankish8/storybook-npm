@@ -20,7 +20,10 @@ import type { CallDetailLogEntry, CallDetailNote, CallDetailPanelProps } from ".
 
 /* ── Waveform ── */
 
-const PLACEHOLDER_WAVEFORM_BAR_COUNT = 40;
+const PLACEHOLDER_WAVEFORM_BAR_COUNT = 60;
+
+/** Speeds the speed button steps through on each click, wrapping back to the first. */
+const PLAYBACK_SPEEDS = [1, 1.5, 2];
 
 /**
  * Deterministic, low-variance placeholder bars for when no real waveform
@@ -42,7 +45,7 @@ function Waveform({ amplitudes, playedRatio }: { amplitudes: number[]; playedRat
     <div
       role="img"
       aria-label="Waveform"
-      className="flex h-[30px] flex-1 items-center gap-0.5 overflow-hidden"
+      className="flex h-[30px] min-w-0 flex-1 items-center justify-between gap-0.5 overflow-hidden"
     >
       {amplitudes.map((amplitude, index) => {
         const height = `${Math.min(1, Math.max(0, amplitude)) * 100}%`;
@@ -53,7 +56,7 @@ function Waveform({ amplitudes, playedRatio }: { amplitudes: number[]; playedRat
           <span
             key={index}
             className={cn(
-              "w-1 rounded-sm",
+              "min-w-px max-w-1 flex-1 rounded-sm",
               isPlayhead
                 ? "bg-semantic-primary-hover"
                 : isPlayed
@@ -66,6 +69,11 @@ function Waveform({ amplitudes, playedRatio }: { amplitudes: number[]; playedRat
       })}
     </div>
   );
+}
+
+/** The next faster speed, or the first one after the fastest. */
+function getNextPlaybackSpeed(current: number): number {
+  return PLAYBACK_SPEEDS.find((speed) => speed > current) ?? PLAYBACK_SPEEDS[0];
 }
 
 /* ── Notes tab ── */
@@ -207,13 +215,13 @@ function CallLogTabContent({
 /**
  * CallDetailPanel is a slide-out side panel launched from a call log row.
  * It shows recording playback with a waveform, an AI-generated summary, and
- * two fixed tabs — Notes and Call log (a detailed event timeline). Drop it
+ * two fixed tabs — Participants (a detailed event timeline) and Notes. Drop it
  * into a consumer-provided slide-out/drawer container — the panel itself
  * fills the available width and height.
  *
  * This is a different component from `CallJourneyPanel`, which is the full
  * standalone timeline destination reached via the "View Detailed Logs" link
- * inside the Call log tab.
+ * inside the Participants tab.
  *
  * The footer's contact action swaps based on `callerName`: "Edit Contact"
  * when a name is already saved for this caller, "Add Contact" when it isn't.
@@ -252,6 +260,8 @@ const CallDetailPanel = React.forwardRef(
       isPlaying = false,
       onTogglePlay,
       onDownload,
+      playbackSpeed = 1,
+      onPlaybackSpeedChange,
       waveform,
       playedRatio = 0,
       aiSummary,
@@ -344,6 +354,14 @@ const CallDetailPanel = React.forwardRef(
               <Waveform amplitudes={amplitudes} playedRatio={playedRatio} />
               <button
                 type="button"
+                aria-label={`Playback speed ${playbackSpeed}x`}
+                onClick={() => onPlaybackSpeedChange?.(getNextPlaybackSpeed(playbackSpeed))}
+                className="flex h-8 min-w-9 shrink-0 items-center justify-center rounded px-1.5 text-xs font-semibold text-semantic-text-secondary hover:bg-semantic-bg-hover"
+              >
+                {playbackSpeed}x
+              </button>
+              <button
+                type="button"
                 aria-label="Download recording"
                 onClick={onDownload}
                 className="flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-semantic-bg-hover"
@@ -364,7 +382,7 @@ const CallDetailPanel = React.forwardRef(
             <div className="border-b border-solid border-semantic-border-layout p-4">
               <div className="flex flex-col gap-1.5 rounded-lg border border-solid border-semantic-border-layout bg-semantic-info-surface p-3">
                 <span className="text-sm font-semibold text-semantic-text-primary">
-                  AI Call Summary
+                  AI Summary
                 </span>
                 <span className="text-sm leading-relaxed text-semantic-text-secondary">
                   {aiSummary}
@@ -377,19 +395,6 @@ const CallDetailPanel = React.forwardRef(
           <div className="flex gap-2 border-b border-solid border-semantic-border-layout px-4">
             <button
               type="button"
-              aria-pressed={activeTab === "notes"}
-              onClick={() => onTabChange("notes")}
-              className={cn(
-                "h-10 px-3 text-sm font-semibold",
-                activeTab === "notes"
-                  ? "border-b-2 border-solid border-semantic-border-primary text-semantic-text-secondary"
-                  : "text-semantic-text-muted hover:text-semantic-text-secondary"
-              )}
-            >
-              Notes
-            </button>
-            <button
-              type="button"
               aria-pressed={activeTab === "call-log"}
               onClick={() => onTabChange("call-log")}
               className={cn(
@@ -399,7 +404,20 @@ const CallDetailPanel = React.forwardRef(
                   : "text-semantic-text-muted hover:text-semantic-text-secondary"
               )}
             >
-              Participants on call
+              Participants
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeTab === "notes"}
+              onClick={() => onTabChange("notes")}
+              className={cn(
+                "h-10 px-3 text-sm font-semibold",
+                activeTab === "notes"
+                  ? "border-b-2 border-solid border-semantic-border-primary text-semantic-text-secondary"
+                  : "text-semantic-text-muted hover:text-semantic-text-secondary"
+              )}
+            >
+              {notes.length > 0 ? `Notes (${notes.length})` : "Notes"}
             </button>
           </div>
 
