@@ -79,7 +79,7 @@ const ToastClose = React.forwardRef(({ className, ...props }: React.ComponentPro
     toast-close=""
     {...props}
   >
-    <X className="h-3 w-3" />
+    <X className="h-5 w-5" />
   </ToastPrimitives.Close>
 ));
 ToastClose.displayName = ToastPrimitives.Close.displayName;
