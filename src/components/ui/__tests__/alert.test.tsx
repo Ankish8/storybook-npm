@@ -376,7 +376,7 @@ describe("Type Compatibility", () => {
         <Alert variant={variant}>
           <AlertTitle>{variant}</AlertTitle>
         </Alert>
-      );
+      ); 
       expect(screen.getByText(variant)).toBeInTheDocument();
       unmount();
     });
