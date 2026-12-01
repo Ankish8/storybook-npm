@@ -768,7 +768,7 @@ function ListReplyModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         size="sm"
-        className="w-[calc(100%-40px)] max-h-[456px] gap-0 overflow-hidden rounded border-semantic-border-layout bg-semantic-bg-primary p-0"
+        className="w-[calc(100%-40px)] max-h-[456px] gap-0 overflow-hidden rounded border-semantic-border-layout bg-semantic-bg-primary p-0 [&>button]:right-5 [&>button]:top-5"
       >
         <div className="px-5 pb-4 pt-5">
           <DialogTitle className="text-[18px] font-semibold leading-6 text-semantic-text-primary">

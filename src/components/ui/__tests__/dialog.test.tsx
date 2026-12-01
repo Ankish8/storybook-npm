@@ -50,6 +50,33 @@ describe("Dialog", () => {
     expect(screen.getByRole("dialog")).toHaveClass("rounded-xl");
   });
 
+  it("places the close button inside the content padding", () => {
+    render(
+      <Dialog open={true}>
+        <DialogContent>
+          <DialogTitle>Close Position</DialogTitle>
+          <DialogDescription>Close button position check</DialogDescription>
+        </DialogContent>
+      </Dialog>
+    );
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveClass("right-6", "top-6");
+    expect(screen.getByText("Close Position")).toHaveClass("pr-6");
+  });
+
+  it("does not reserve title space when the close button is hidden", () => {
+    render(
+      <Dialog open={true}>
+        <DialogContent hideCloseButton>
+          <DialogTitle>No Close</DialogTitle>
+          <DialogDescription>Hidden close button check</DialogDescription>
+        </DialogContent>
+      </Dialog>
+    );
+
+    expect(screen.getByText("No Close")).not.toHaveClass("pr-6");
+  });
+
   it("renders with controlled open state", () => {
     render(
       <Dialog open={true}>

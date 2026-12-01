@@ -142,7 +142,7 @@ const SingleTabEnforcement = React.forwardRef<
           <Dialog open={modalOpen} onOpenChange={setModalOpen}>
             <DialogContent
               size="sm"
-              className={cn(cardShell, "gap-0 p-0")}
+              className={cn(cardShell, "gap-0 p-0 [&>button]:right-4 [&>button]:top-4")}
               hideCloseButton={false}
             >
               <div className="border-b border-solid border-semantic-border-layout px-4 py-4">
