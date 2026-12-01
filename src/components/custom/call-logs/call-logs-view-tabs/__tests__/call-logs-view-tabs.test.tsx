@@ -1,6 +1,6 @@
 import { act, render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { CallLogsViewTabs } from "../call-logs-view-tabs";
 import { assertNoBootstrapMarginBleed } from "../../../../ui/__tests__/utils/bootstrap-compat";
 
@@ -503,5 +503,115 @@ describe("CallLogsViewTabs", () => {
     expect(onReorderTabs).toHaveBeenCalledTimes(1);
     await act(async () => finish());
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+});
+
+describe("CallLogsViewTabs always-visible More", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function setup(tabs = baseTabs, reorder = true) {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const onReorderTabs = vi.fn();
+    render(
+      <CallLogsViewTabs
+        tabs={tabs}
+        activeTabId="all"
+        onTabChange={vi.fn()}
+        onReorderTabs={reorder ? onReorderTabs : undefined}
+      />
+    );
+    return { user, onReorderTabs };
+  }
+
+  // Skips the disabled, hidden copy used for measuring.
+  const triggers = () =>
+    screen
+      .queryAllByRole("button", { name: /^More/, hidden: true })
+      .filter((el) => !(el as HTMLButtonElement).disabled);
+  const menuLabels = () =>
+    screen
+      .getAllByRole("menuitem")
+      .map((el) => el.textContent)
+      .filter((text) => text !== "Done");
+
+  function narrowRow() {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(380);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+  }
+  const fourTabs = manyPresetTabs.slice(0, 4);
+  const inlineLabels = () =>
+    screen
+      .getAllByRole("button")
+      .filter((el) => el.hasAttribute("aria-pressed"))
+      .map((el) => el.textContent);
+
+  it("labels the trigger exactly More when every tab fits", () => {
+    setup();
+    expect(triggers()).toHaveLength(1);
+    expect(triggers()[0].textContent).toBe("More");
+  });
+
+  it("labels the trigger More (2) when two tabs don't fit", () => {
+    setup(manyPresetTabs);
+    expect(triggers()[0].textContent).toBe("More (2)");
+  });
+
+  it.each([
+    ["nothing overflows", baseTabs],
+    ["some tabs overflow", manyPresetTabs],
+  ])("lists every preset when %s", async (_, tabs) => {
+    const { user } = setup(tabs);
+    await user.click(triggers()[0]);
+    expect(menuLabels()).toEqual(tabs.slice(1).map((tab) => tab.label));
+  });
+
+  it("reorders an inline preset with Alt+ArrowUp", async () => {
+    const { user, onReorderTabs } = setup();
+    await user.click(triggers()[0]);
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: /Missed/ }), {
+      key: "ArrowUp",
+      altKey: true,
+    });
+    await user.click(screen.getByRole("menuitem", { name: "Done" }));
+    expect(onReorderTabs).toHaveBeenCalledWith([
+      baseTabs[0],
+      baseTabs[2],
+      baseTabs[1],
+    ]);
+  });
+
+  it("hides More when there are no movable presets", () => {
+    setup([baseTabs[0]]);
+    expect(triggers()).toHaveLength(0);
+  });
+
+  it("hides More without reordering when every tab fits", () => {
+    setup(baseTabs, false);
+    expect(triggers()).toHaveLength(0);
+  });
+
+  it("lists only overflowed tabs without reordering", async () => {
+    const { user } = setup(manyPresetTabs, false);
+    expect(triggers()[0].textContent).toBe("More (2)");
+    await user.click(triggers()[0]);
+    expect(menuLabels()).toEqual(["Voicemail", "Starred"]);
+    expect(screen.queryByTestId(/^drag-handle-/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Done" })).toBeNull();
+  });
+
+  it("reserves room for More in a narrow row when reordering", () => {
+    narrowRow();
+    setup(fourTabs);
+    expect(inlineLabels()).toEqual(["All", "Connected", "Missed"]);
+    expect(triggers()[0].textContent).toBe("More (1)");
+  });
+
+  it("fits all four tabs in a narrow row without reordering", () => {
+    narrowRow();
+    setup(fourTabs, false);
+    expect(inlineLabels()).toHaveLength(4);
+    expect(triggers()).toHaveLength(0);
   });
 });

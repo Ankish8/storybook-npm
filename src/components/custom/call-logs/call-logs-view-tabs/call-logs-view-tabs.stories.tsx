@@ -198,7 +198,7 @@ export const OverflowDropdown: Story = {
     docs: {
       description: {
         story:
-          'With more saved presets than `maxVisiblePresets`, the extras collapse into a "More (N)" dropdown. With `onReorderTabs`, the dropdown lists every movable view with a drag handle (or Alt + Up/Down on a focused row). The new order is saved only on "Done"; closing any other way discards it. `isDefault` views show a lock; custom `removable` views can be deleted. `onAddNew` adds the "Add new" button.',
+          'With more saved presets than `maxVisiblePresets`, the extras collapse into a "More (N)" dropdown. With `onReorderTabs`, the More control always shows (without a count when every tab fits) and the dropdown lists every movable view with a drag handle (or Alt + Up/Down on a focused row). The new order is saved only on "Done"; closing any other way discards it. `isDefault` views show a lock; custom `removable` views can be deleted. `onAddNew` adds the "Add new" button.',
       },
     },
   },

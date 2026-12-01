@@ -35,7 +35,9 @@ export interface CallLogsViewTabsProps extends React.HTMLAttributes<HTMLDivEleme
    * clicked and the order changed, with the complete `tabs` array in its new
    * order (other views keep their positions). Closing any other way discards
    * the changes. If it returns a promise, the dropdown stays open until it
-   * settles, and shows an error if it rejects.
+   * settles, and shows an error if it rejects. While set, the More control
+   * always shows — as "More" when every tab fits — so the order can be changed
+   * at any time.
    */
   onReorderTabs?: (tabs: CallLogsViewTab[]) => void | Promise<unknown>;
   /** Called by the "More" dropdown's "Add new" button. The button only renders when this is provided. */

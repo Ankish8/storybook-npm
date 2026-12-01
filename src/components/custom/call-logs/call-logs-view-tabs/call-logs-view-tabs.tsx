@@ -192,6 +192,9 @@ const CallLogsViewTabs = React.forwardRef(
     // Ref to keep recompute stable and avoid destroying/rebuilding the observer on every render.
     const tabsRef = React.useRef(tabs);
 
+    // Reordering lives in the More dropdown, so it must open even when every tab fits.
+    const alwaysShowMore = !!onReorderTabs;
+
     const recompute = React.useCallback(() => {
       const row = rowRef.current;
       const currentTabs = tabsRef.current;
@@ -230,7 +233,9 @@ const CallLogsViewTabs = React.forwardRef(
         const width = tabWidthRefs.current.get(tab.id)?.offsetWidth ?? 0;
         const withTab = used + (count > 0 ? TAB_GAP_PX : 0) + width;
         const spaceForMore =
-          count + 1 < currentTabs.length ? TAB_GAP_PX + moreWidth : 0;
+          alwaysShowMore || count + 1 < currentTabs.length
+            ? TAB_GAP_PX + moreWidth
+            : 0;
 
         // The first tab (e.g. "All") stays inline even if it alone overflows a
         // very narrow row — an empty tab strip is worse than a clipped one.
@@ -245,7 +250,7 @@ const CallLogsViewTabs = React.forwardRef(
         }
       }
       setVisibleCount(count);
-    }, [maxVisiblePresets]);
+    }, [maxVisiblePresets, alwaysShowMore]);
 
     // Anything that changes a rendered label's width has to re-trigger
     // measurement; identity of `tab` alone would fire on every render.
@@ -335,12 +340,14 @@ const CallLogsViewTabs = React.forwardRef(
       }
     };
 
-    // The trigger unmounts when nothing overflows; without this reset the menu
-    // would reopen by itself when the trigger comes back.
-    const hasOverflow = tabs.length > visibleCount;
+    const showMore =
+      tabs.length > visibleCount || (alwaysShowMore && movableTabs.length > 0);
+
+    // Without this reset the menu would reopen by itself when an unmounted
+    // trigger comes back.
     React.useEffect(() => {
-      if (!hasOverflow) closeMenu();
-    }, [hasOverflow]);
+      if (!showMore) closeMenu();
+    }, [showMore]);
 
     // Rows handle their own drops. Anywhere else above or below the list (header,
     // footer, past the menu) means "move to the top/bottom".
@@ -456,7 +463,7 @@ const CallLogsViewTabs = React.forwardRef(
             />
           ))}
 
-          {overflowTabs.length > 0 && (
+          {showMore && (
             <DropdownMenu
               open={open}
               onOpenChange={(next) => {
@@ -465,7 +472,7 @@ const CallLogsViewTabs = React.forwardRef(
               }}
             >
               <DropdownMenuTrigger asChild>
-                {/* No aria-label: the visible "More (N)" text is the accessible name, and Radix supplies aria-haspopup/aria-expanded. */}
+                {/* No aria-label: the visible "More" / "More (N)" text is the accessible name, and Radix supplies aria-haspopup/aria-expanded. */}
                 <button
                   type="button"
                   className={cn(
@@ -473,7 +480,9 @@ const CallLogsViewTabs = React.forwardRef(
                     isOverflowActive ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
                   )}
                 >
-                  More ({overflowTabs.length})
+                  {overflowTabs.length > 0
+                    ? `More (${overflowTabs.length})`
+                    : "More"}
                   <ChevronDown className="size-3.5" aria-hidden="true" />
                 </button>
               </DropdownMenuTrigger>
