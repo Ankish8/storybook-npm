@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown, GripVertical, Lock, Plus, X } from "lucide-react";
+import { ChevronDown, GripVertical, Loader2, Lock, Plus, X } from "lucide-react";
 
 import { cn } from "../../../../lib/utils";
 import { buttonVariants } from "../../../ui/button";
@@ -15,6 +15,9 @@ const TAB_GAP_PX = 8;
 // Drag auto-scroll: distance from a list edge that triggers it, and speed.
 const EDGE_PX = 48;
 const SCROLL_STEP_PX = 12;
+const DEFAULT_MAX_VISIBLE_PRESETS = 3;
+const REORDER_ERROR_TEXT =
+  "Could not save your tab changes. Please try again.";
 
 /** Shared remove (×) control — hidden until the parent tab/item is hovered or focused. */
 function RemoveTabButton({
@@ -56,16 +59,39 @@ function RemoveTabButton({
 const isMovable = (tab: CallLogsViewTab) => !!(tab.removable || tab.isDefault);
 const canRemove = (tab: CallLogsViewTab) => !!tab.removable && !tab.isDefault;
 
-/** Moves `fromId` to `toId`'s position among movable tabs; fixed tabs stay put. */
-function moveTab(tabs: CallLogsViewTab[], fromId: string, toId: string) {
-  const movable = tabs.filter(isMovable);
-  const from = movable.findIndex((tab) => tab.id === fromId);
-  const to = movable.findIndex((tab) => tab.id === toId);
-  if (from === -1 || to === -1 || from === to) return tabs;
-  movable.splice(to, 0, ...movable.splice(from, 1));
-  let next = 0;
-  return tabs.map((tab) => (isMovable(tab) ? movable[next++] : tab));
+/** Moves `fromId` to `toId`'s position. */
+function moveTab(list: CallLogsViewTab[], fromId: string, toId: string) {
+  const from = list.findIndex((tab) => tab.id === fromId);
+  const to = list.findIndex((tab) => tab.id === toId);
+  if (from === -1 || to === -1 || from === to) return list;
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
 }
+
+/** `movable` in the draft's order: deleted ids drop out, new views go last. */
+function applyDraft(draftIds: string[] | null, movable: CallLogsViewTab[]) {
+  if (!draftIds) return movable;
+  const rank = (tab: CallLogsViewTab) => {
+    const index = draftIds.indexOf(tab.id);
+    return index === -1 ? draftIds.length : index;
+  };
+  return [...movable].sort((a, b) => rank(a) - rank(b));
+}
+
+/** The full tabs array with movable slots refilled in order; fixed tabs stay put. */
+function withMovableOrder(
+  tabs: CallLogsViewTab[],
+  ordered: CallLogsViewTab[]
+) {
+  let next = 0;
+  return tabs.map((tab) => (isMovable(tab) ? ordered[next++] : tab));
+}
+
+/** A dialog opened from the dropdown (e.g. delete confirmation) must not close it. */
+const isInsideDialog = (target: EventTarget | null) =>
+  target instanceof Element &&
+  !!target.closest('[role="dialog"], [role="alertdialog"]');
 
 const TAB_BUTTON_CLASS =
   "group flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 text-sm font-semibold";
@@ -185,7 +211,7 @@ const CallLogsViewTabs = React.forwardRef(
         maxVisiblePresets !== undefined
           ? maxVisiblePresets
           : rowWidth === 0
-            ? 3
+            ? DEFAULT_MAX_VISIBLE_PRESETS
             : undefined;
 
       let used = 0;
@@ -265,10 +291,56 @@ const CallLogsViewTabs = React.forwardRef(
       setOverId(null);
     };
 
-    const reorder = (fromId: string, toId: string) => {
-      const next = moveTab(tabs, fromId, toId);
-      if (next !== tabs) onReorderTabs?.(next);
+    // The dropdown is controlled so "Done" can be told apart from every other
+    // way of closing it: only "Done" saves the draft order.
+    const [open, setOpen] = React.useState(false);
+    const [draftIds, setDraftIds] = React.useState<string[] | null>(null);
+    const [saving, setSaving] = React.useState(false);
+    const [saveFailed, setSaveFailed] = React.useState(false);
+    // A ref, so a double click can't start a second request before re-render.
+    const savingRef = React.useRef(false);
+
+    const movableTabs = tabs.filter(isMovable);
+    const draftTabs = applyDraft(draftIds, movableTabs);
+
+    const closeMenu = () => {
+      setOpen(false);
+      setDraftIds(null);
+      setSaveFailed(false);
     };
+
+    const reorder = (fromId: string, toId: string) => {
+      if (savingRef.current) return;
+      const next = moveTab(draftTabs, fromId, toId);
+      if (next !== draftTabs) setDraftIds(next.map((tab) => tab.id));
+    };
+
+    const save = async () => {
+      if (savingRef.current) return;
+      const unchanged = draftTabs.every(
+        (tab, index) => tab.id === movableTabs[index].id
+      );
+      if (unchanged) return closeMenu();
+      savingRef.current = true;
+      setSaving(true);
+      setSaveFailed(false);
+      try {
+        await onReorderTabs?.(withMovableOrder(tabs, draftTabs));
+        closeMenu();
+      } catch {
+        setSaveFailed(true);
+      } finally {
+        savingRef.current = false;
+        setSaving(false);
+      }
+    };
+
+    // The trigger unmounts when nothing overflows; without this reset the menu
+    // would reopen by itself when the trigger comes back.
+    const hasOverflow = tabs.length > visibleCount;
+    React.useEffect(() => {
+      if (!hasOverflow) closeMenu();
+    }, [hasOverflow]);
 
     // Rows handle their own drops. Anywhere else above or below the list (header,
     // footer, past the menu) means "move to the top/bottom".
@@ -289,15 +361,12 @@ const CallLogsViewTabs = React.forwardRef(
         // 4px = the list's p-1 padding, which has no row to drop on.
         const above = event.clientY <= top + 4;
         if (!above && event.clientY < bottom - 4) return;
-        const movable = tabs.filter(isMovable);
-        const target = movable[above ? 0 : movable.length - 1];
+        const target = draftTabs[above ? 0 : draftTabs.length - 1];
         if (!target) return;
         event.preventDefault();
         if (event.type === "drop") {
-          const next = moveTab(tabs, dragId, target.id);
-          if (next !== tabs) onReorderTabs?.(next);
-          setDragId(null);
-          setOverId(null);
+          reorder(dragId, target.id);
+          endDrag();
         } else {
           list.scrollTop = above ? 0 : list.scrollHeight;
           setOverId(target.id);
@@ -309,7 +378,7 @@ const CallLogsViewTabs = React.forwardRef(
         document.removeEventListener("dragover", onOutside);
         document.removeEventListener("drop", onOutside);
       };
-    }, [dragId, tabs, onReorderTabs]);
+    }, [dragId, draftTabs]);
 
     if (tabs.length === 0) {
       return (
@@ -324,7 +393,7 @@ const CallLogsViewTabs = React.forwardRef(
     const visibleTabs = tabs.slice(0, visibleCount);
     const overflowTabs = tabs.slice(visibleCount);
     const isOverflowActive = overflowTabs.some((tab) => tab.id === activeTabId);
-    const menuTabs = onReorderTabs ? tabs.filter(isMovable) : overflowTabs;
+    const menuTabs = onReorderTabs ? draftTabs : overflowTabs;
     const hasActions = !!(onReorderTabs || onAddNew);
 
     return (
@@ -388,7 +457,13 @@ const CallLogsViewTabs = React.forwardRef(
           ))}
 
           {overflowTabs.length > 0 && (
-            <DropdownMenu>
+            <DropdownMenu
+              open={open}
+              onOpenChange={(next) => {
+                if (next) setOpen(true);
+                else if (!savingRef.current) closeMenu();
+              }}
+            >
               <DropdownMenuTrigger asChild>
                 {/* No aria-label: the visible "More (N)" text is the accessible name, and Radix supplies aria-haspopup/aria-expanded. */}
                 <button
@@ -404,6 +479,9 @@ const CallLogsViewTabs = React.forwardRef(
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
+                onInteractOutside={(event) => {
+                  if (isInsideDialog(event.target)) event.preventDefault();
+                }}
                 className={cn(
                   "w-56 overflow-hidden p-0",
                   onReorderTabs && "w-[360px]",
@@ -414,7 +492,8 @@ const CallLogsViewTabs = React.forwardRef(
                 {onReorderTabs && (
                   <div className="shrink-0 border-b border-solid border-semantic-border-layout px-3 py-2.5 text-xs text-semantic-text-muted">
                     Drag to reorder. The top{" "}
-                    {visibleTabs.filter(isMovable).length} show as tabs.
+                    {maxVisiblePresets ?? DEFAULT_MAX_VISIBLE_PRESETS} show as
+                    tabs.
                   </div>
                 )}
                 <div
@@ -537,6 +616,14 @@ const CallLogsViewTabs = React.forwardRef(
                     );
                   })}
                 </div>
+                {saveFailed && (
+                  <div
+                    role="alert"
+                    className="shrink-0 px-3 py-2 text-xs text-semantic-error-primary"
+                  >
+                    {REORDER_ERROR_TEXT}
+                  </div>
+                )}
                 {hasActions && (
                   <div className="flex shrink-0 items-center gap-2 border-t border-solid border-semantic-border-layout px-3 py-2.5">
                     {onAddNew && (
@@ -553,11 +640,24 @@ const CallLogsViewTabs = React.forwardRef(
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
+                      disabled={saving}
+                      aria-busy={saving}
+                      onSelect={(event) => {
+                        // Stay open until the save succeeds.
+                        event.preventDefault();
+                        void save();
+                      }}
                       className={cn(
                         buttonVariants(),
                         "ml-auto cursor-pointer focus-visible:ring-0 focus-visible:ring-offset-0 focus:bg-semantic-primary-hover focus:text-semantic-text-inverted"
                       )}
                     >
+                      {saving && (
+                        <Loader2
+                          className="size-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                      )}
                       <span>Done</span>
                     </DropdownMenuItem>
                   </div>

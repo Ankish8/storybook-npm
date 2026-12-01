@@ -31,10 +31,13 @@ export interface CallLogsViewTabsProps extends React.HTMLAttributes<HTMLDivEleme
   /**
    * Enables reordering in the "More" dropdown. The dropdown then lists every
    * `removable` or `isDefault` view (inline ones included), each with a drag
-   * handle. Called with the complete `tabs` array in its new order; other
-   * views keep their positions.
+   * handle. Dragging only changes the dropdown; this is called when "Done" is
+   * clicked and the order changed, with the complete `tabs` array in its new
+   * order (other views keep their positions). Closing any other way discards
+   * the changes. If it returns a promise, the dropdown stays open until it
+   * settles, and shows an error if it rejects.
    */
-  onReorderTabs?: (tabs: CallLogsViewTab[]) => void;
+  onReorderTabs?: (tabs: CallLogsViewTab[]) => void | Promise<unknown>;
   /** Called by the "More" dropdown's "Add new" button. The button only renders when this is provided. */
   onAddNew?: () => void;
   /** Text of the add button. Defaults to "Add new" */

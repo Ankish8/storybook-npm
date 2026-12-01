@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import { CallLogsViewTabs } from "../call-logs-view-tabs";
@@ -360,6 +360,9 @@ describe("CallLogsViewTabs", () => {
     return { user, ...props };
   }
 
+  const clickDone = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getByRole("menuitem", { name: "Done" }));
+
   const orderOf = (mock: ReturnType<typeof vi.fn>) =>
     mock.mock.calls[0][0].map((tab: { id: string }) => tab.id);
 
@@ -374,12 +377,14 @@ describe("CallLogsViewTabs", () => {
   });
 
   it("reorders by dragging the handle, without selecting a view", async () => {
-    const { onReorderTabs, onTabChange } = await openReorderable();
+    const { user, onReorderTabs, onTabChange } = await openReorderable();
     const dataTransfer = { setData: vi.fn(), setDragImage: vi.fn() };
     const handle = screen.getByTestId("drag-handle-b");
     fireEvent.click(handle);
     fireEvent.dragStart(handle, { dataTransfer });
     fireEvent.drop(screen.getByRole("menuitem", { name: /System/ }), { dataTransfer });
+    expect(onReorderTabs).not.toHaveBeenCalled();
+    await clickDone(user);
     expect(orderOf(onReorderTabs)).toEqual(["all", "b", "sys", "a"]);
     expect(onTabChange).not.toHaveBeenCalled();
   });
@@ -389,7 +394,7 @@ describe("CallLogsViewTabs", () => {
     [-50, "b", ["all", "b", "sys", "a"]],
     [50, "a", ["all", "sys", "b", "a"]],
   ])("moves to the list end when dropped outside it (y=%s)", async (clientY, id, order) => {
-    const { onReorderTabs } = await openReorderable();
+    const { user, onReorderTabs } = await openReorderable();
     const dataTransfer = { setData: vi.fn(), setDragImage: vi.fn() };
     fireEvent.dragStart(screen.getByTestId(`drag-handle-${id}`), { dataTransfer });
     for (const type of ["dragover", "drop"]) {
@@ -398,6 +403,7 @@ describe("CallLogsViewTabs", () => {
         new MouseEvent(type, { clientY, bubbles: true, cancelable: true })
       );
     }
+    await clickDone(user);
     expect(orderOf(onReorderTabs)).toEqual(order);
   });
 
@@ -424,11 +430,12 @@ describe("CallLogsViewTabs", () => {
   });
 
   it("reorders with Alt+ArrowDown", async () => {
-    const { onReorderTabs } = await openReorderable();
+    const { user, onReorderTabs } = await openReorderable();
     fireEvent.keyDown(screen.getByRole("menuitem", { name: /Alpha/ }), {
       key: "ArrowDown",
       altKey: true,
     });
+    await clickDone(user);
     expect(orderOf(onReorderTabs)).toEqual(["all", "sys", "b", "a"]);
   });
 
@@ -439,9 +446,62 @@ describe("CallLogsViewTabs", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
-  it("closes the menu on Done", async () => {
-    const { user } = await openReorderable();
-    await user.click(screen.getByRole("menuitem", { name: "Done" }));
+  it("closes on Done without saving when nothing changed", async () => {
+    const { user, onReorderTabs } = await openReorderable();
+    await clickDone(user);
+    expect(onReorderTabs).not.toHaveBeenCalled();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  const moveAlphaDown = () =>
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: /Alpha/ }), {
+      key: "ArrowDown",
+      altKey: true,
+    });
+  const menuOrder = () =>
+    screen.getAllByTestId(/^drag-handle-/).map((el) => el.dataset.testid);
+
+  it("discards the draft when closed without Done", async () => {
+    const { user, onReorderTabs } = await openReorderable();
+    moveAlphaDown();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByText("More (2)"));
+    expect(onReorderTabs).not.toHaveBeenCalled();
+    expect(menuOrder()).toEqual([
+      "drag-handle-sys",
+      "drag-handle-a",
+      "drag-handle-b",
+    ]);
+  });
+
+  it("stays open with an error when saving fails, then retries", async () => {
+    const { user, onReorderTabs } = await openReorderable();
+    onReorderTabs.mockRejectedValueOnce(new Error("nope"));
+    moveAlphaDown();
+    await clickDone(user);
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not save");
+    await clickDone(user);
+    expect(onReorderTabs).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("ignores Escape and repeat clicks while saving", async () => {
+    const { user, onReorderTabs } = await openReorderable();
+    let finish = () => {};
+    onReorderTabs.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      })
+    );
+    moveAlphaDown();
+    const done = screen.getByRole("menuitem", { name: "Done" });
+    fireEvent.click(done);
+    fireEvent.click(done);
+    await user.keyboard("{Escape}");
+    expect(done).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(onReorderTabs).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 });
