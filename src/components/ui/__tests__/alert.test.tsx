@@ -254,7 +254,7 @@ describe("Alert", () => {
       </Alert>
     );
     expect(screen.getByTestId("alert")).toHaveClass("custom-class");
-  });
+  }); 
 
   // Ref forwarding
   it("forwards ref correctly", () => {
