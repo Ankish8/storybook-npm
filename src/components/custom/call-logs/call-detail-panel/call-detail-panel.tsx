@@ -54,7 +54,7 @@ function Waveform({ amplitudes, playedRatio }: { amplitudes: number[]; playedRat
 
         return (
           <span
-            key={index}
+            key={index} 
             className={cn(
               "min-w-px max-w-1 flex-1 rounded-sm",
               isPlayhead
