@@ -26,24 +26,35 @@ describe("Alert", () => {
     expect(screen.getByText("Alert description text")).toBeInTheDocument();
   });
 
+  it.each([
+    ["success", "[&>svg]:text-semantic-success-text"],
+    ["error", "[&>svg]:text-semantic-error-text"],
+    ["destructive", "[&>svg]:text-semantic-error-text"],
+    ["warning", "[&>svg]:text-semantic-warning-text"],
+    ["info", "[&>svg]:text-semantic-info-text"],
+  ] as const)("colors the %s icon with the darker text tone", (variant, iconClass) => {
+    render(<Alert variant={variant} data-testid="alert" />);
+    expect(screen.getByTestId("alert")).toHaveClass(iconClass);
+  });
+
   // Variants - text is always black (#181D27), only icon color varies
   it.each([
     ["default", "bg-semantic-bg-ui", "border-semantic-border-layout"],
     [
       "success",
       "bg-semantic-success-surface",
-      "border-semantic-success-border",
+      "border-[var(--color-success-200)]",
     ],
-    ["error", "bg-semantic-error-surface", "border-semantic-error-border"],
+    ["error", "bg-semantic-error-surface", "border-[var(--color-error-200)]"],
     [
       "destructive",
       "bg-semantic-error-surface",
-      "border-semantic-error-border",
+      "border-[var(--color-error-200)]",
     ],
     [
       "warning",
       "bg-semantic-warning-surface",
-      "border-semantic-warning-border",
+      "border-[var(--color-warning-200)]",
     ],
     ["info", "bg-semantic-info-surface", "border-semantic-info-border"],
   ] as const)(

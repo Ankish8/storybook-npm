@@ -37,6 +37,19 @@ describe("Dialog", () => {
     });
   });
 
+  it("has a 12px corner radius", () => {
+    render(
+      <Dialog open={true}>
+        <DialogContent>
+          <DialogTitle>Rounded Dialog</DialogTitle>
+          <DialogDescription>Corner radius check</DialogDescription>
+        </DialogContent>
+      </Dialog>
+    );
+
+    expect(screen.getByRole("dialog")).toHaveClass("rounded-xl");
+  });
+
   it("renders with controlled open state", () => {
     render(
       <Dialog open={true}>

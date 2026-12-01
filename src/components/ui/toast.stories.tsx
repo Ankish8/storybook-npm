@@ -45,34 +45,34 @@ import { Toaster, toast, ToastAction } from "@/components/ui/toast"
     <tr style="border-bottom: 1px solid #E9EAEB;">
       <td style="padding: 12px 16px;">Success</td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">ECFDF3</code></td>
-      <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">17B26A/20</code></td>
+      <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">ABEFC6</code></td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">067647</code></td>
-      <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #ECFDF3; border: 1px solid #17B26A33; border-radius: 4px;"></div></td>
+      <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #ECFDF3; border: 1px solid #ABEFC6; border-radius: 4px;"></div></td>
     </tr>
     <tr style="border-bottom: 1px solid #E9EAEB;">
       <td style="padding: 12px 16px;">Error</td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">FEF3F2</code></td>
-      <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">F04438/20</code></td>
+      <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">FECDCA</code></td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">B42318</code></td>
-      <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #FEF3F2; border: 1px solid #F0443833; border-radius: 4px;"></div></td>
+      <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #FEF3F2; border: 1px solid #FECDCA; border-radius: 4px;"></div></td>
     </tr>
     <tr style="border-bottom: 1px solid #E9EAEB;">
       <td style="padding: 12px 16px;">Warning</td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">FFFAEB</code></td>
-      <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">F79009/20</code></td>
+      <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">FEDF89</code></td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">B54708</code></td>
-      <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #FFFAEB; border: 1px solid #F7900933; border-radius: 4px;"></div></td>
+      <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #FFFAEB; border: 1px solid #FEDF89; border-radius: 4px;"></div></td>
     </tr>
     <tr style="border-bottom: 1px solid #E9EAEB;">
       <td style="padding: 12px 16px;">Info</td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">EBF5FF</code></td>
-      <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">4275D6/20</code></td>
+      <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">A8C0EC</code></td>
       <td style="padding: 12px 16px;"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">2F5398</code></td>
-      <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #EBF5FF; border: 1px solid #4275D633; border-radius: 4px;"></div></td>
+      <td style="padding: 12px 16px;"><div style="width: 32px; height: 32px; background-color: #EBF5FF; border: 1px solid #A8C0EC; border-radius: 4px;"></div></td>
     </tr>
     <tr style="border-bottom: 1px solid #E9EAEB;">
       <td style="padding: 12px 16px;">Border Radius</td>
-      <td style="padding: 12px 16px;" colspan="3"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">--radius</code></td>
+      <td style="padding: 12px 16px;" colspan="3"><code style="background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px;">4px</code></td>
       <td style="padding: 12px 16px;">—</td>
     </tr>
     <tr style="border-bottom: 1px solid #E9EAEB;">

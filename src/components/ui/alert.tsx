@@ -16,14 +16,14 @@ const alertVariants = cva(
         default:
           "bg-semantic-bg-ui border-semantic-border-layout [&>svg]:text-semantic-text-primary",
         success:
-          "bg-semantic-success-surface border-semantic-success-border [&>svg]:text-semantic-success-primary",
+          "bg-semantic-success-surface border-[var(--color-success-200)] [&>svg]:text-semantic-success-text",
         error:
-          "bg-semantic-error-surface border-semantic-error-border [&>svg]:text-semantic-error-primary",
+          "bg-semantic-error-surface border-[var(--color-error-200)] [&>svg]:text-semantic-error-text",
         destructive:
-          "bg-semantic-error-surface border-semantic-error-border [&>svg]:text-semantic-error-primary",
+          "bg-semantic-error-surface border-[var(--color-error-200)] [&>svg]:text-semantic-error-text",
         warning:
-          "bg-semantic-warning-surface border-semantic-warning-border [&>svg]:text-semantic-warning-primary",
-        info: "bg-semantic-info-surface border-semantic-info-border [&>svg]:text-semantic-info-primary",
+          "bg-semantic-warning-surface border-[var(--color-warning-200)] [&>svg]:text-semantic-warning-text",
+        info: "bg-semantic-info-surface border-semantic-info-border [&>svg]:text-semantic-info-text",
       },
     },
     defaultVariants: {

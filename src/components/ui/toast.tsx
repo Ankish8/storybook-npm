@@ -20,19 +20,19 @@ const ToastViewport = React.forwardRef(({ className, ...props }: React.Component
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-[5px] border border-solid p-3 shadow-md transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+  "group pointer-events-auto relative flex w-full items-center justify-between gap-4 overflow-hidden rounded border border-solid p-4 transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
   {
     variants: {
       variant: {
         default:
           "border-semantic-border-layout bg-semantic-bg-primary text-semantic-text-primary",
         success:
-          "border-transparent bg-semantic-success-surface text-semantic-success-text",
+          "border-[var(--color-success-200)] bg-semantic-success-surface text-semantic-success-text",
         error:
-          "border-transparent bg-semantic-error-surface text-semantic-error-text",
+          "border-[var(--color-error-200)] bg-semantic-error-surface text-semantic-error-text",
         warning:
-          "border-transparent bg-semantic-warning-surface text-semantic-warning-text",
-        info: "border-transparent bg-semantic-info-surface text-semantic-info-text",
+          "border-[var(--color-warning-200)] bg-semantic-warning-surface text-semantic-warning-text",
+        info: "border-semantic-info-border bg-semantic-info-surface text-semantic-info-text",
       },
     },
     defaultVariants: {
@@ -375,11 +375,11 @@ function Toaster() {
             className={variant ?? undefined}
             {...props}
           >
-            <div className="flex items-center gap-4">
+            <div className="flex items-start gap-4">
               {Icon && (
                 <Icon className="size-6 shrink-0" />
               )}
-              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col gap-1.5">
                 {title && <ToastTitle>{title}</ToastTitle>}
                 {description && (
                   <ToastDescription>{description}</ToastDescription>

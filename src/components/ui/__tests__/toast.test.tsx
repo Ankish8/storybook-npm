@@ -208,6 +208,9 @@ describe("Toast", () => {
       const toast = screen.getByTestId("toast");
       expect(toast).toHaveClass("bg-semantic-success-surface");
       expect(toast).toHaveClass("text-semantic-success-text");
+      expect(toast).toHaveClass("border-[var(--color-success-200)]");
+      expect(toast).toHaveClass("p-4", "rounded");
+      expect(toast).not.toHaveClass("shadow-md");
     });
 
     it("renders with error variant", () => {
@@ -223,6 +226,9 @@ describe("Toast", () => {
       const toast = screen.getByTestId("toast");
       expect(toast).toHaveClass("bg-semantic-error-surface");
       expect(toast).toHaveClass("text-semantic-error-text");
+      expect(toast).toHaveClass("border-[var(--color-error-200)]");
+      expect(toast).toHaveClass("p-4", "rounded");
+      expect(toast).not.toHaveClass("shadow-md");
     });
 
     it("renders with warning variant", () => {
@@ -238,6 +244,9 @@ describe("Toast", () => {
       const toast = screen.getByTestId("toast");
       expect(toast).toHaveClass("bg-semantic-warning-surface");
       expect(toast).toHaveClass("text-semantic-warning-text");
+      expect(toast).toHaveClass("border-[var(--color-warning-200)]");
+      expect(toast).toHaveClass("p-4", "rounded");
+      expect(toast).not.toHaveClass("shadow-md");
     });
 
     it("renders with info variant", () => {
@@ -253,6 +262,9 @@ describe("Toast", () => {
       const toast = screen.getByTestId("toast");
       expect(toast).toHaveClass("bg-semantic-info-surface");
       expect(toast).toHaveClass("text-semantic-info-text");
+      expect(toast).toHaveClass("border-semantic-info-border");
+      expect(toast).toHaveClass("p-4", "rounded");
+      expect(toast).not.toHaveClass("shadow-md");
     });
 
     it("applies custom className", () => {
