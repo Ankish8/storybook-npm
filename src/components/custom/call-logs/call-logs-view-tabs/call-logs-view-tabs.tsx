@@ -126,7 +126,7 @@ function TabButton({
         <RemoveTabButton
           label={tab.label}
           onRemove={() => onRemoveTab?.(tab.id)}
-          className="hidden group-hover:flex group-focus-within:flex"
+          className="flex md:hidden md:group-hover:flex md:group-focus-within:flex"
         />
       )}
     </button>
