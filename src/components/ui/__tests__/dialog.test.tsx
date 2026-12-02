@@ -185,6 +185,41 @@ describe("Dialog", () => {
     expect(screen.getByTestId("dialog-content")).toHaveClass("max-w-lg");
   });
 
+  // The CLI adds a tw- prefix to these classes. Consumers' tests guard the same
+  // 20px gutter, so keep the class strings in sync with the component.
+  it.each(["sm", "default", "lg", "xl"] as const)(
+    "keeps a 20px mobile gutter on the %s size",
+    (size) => {
+      render(
+        <Dialog open={true}>
+          <DialogContent size={size} data-testid="dialog-content">
+            <DialogTitle>Gutter</DialogTitle>
+            <DialogDescription>Mobile gutter check</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      );
+
+      const content = screen.getByTestId("dialog-content");
+      expect(content).toHaveClass("w-[calc(100%-40px)]", "md:w-full");
+      expect(content).not.toHaveClass("w-full");
+    }
+  );
+
+  it("uses its own inset instead of the 20px gutter on the full size", () => {
+    render(
+      <Dialog open={true}>
+        <DialogContent size="full" data-testid="dialog-content">
+          <DialogTitle>Full</DialogTitle>
+          <DialogDescription>Full size check</DialogDescription>
+        </DialogContent>
+      </Dialog>
+    );
+
+    const content = screen.getByTestId("dialog-content");
+    expect(content).toHaveClass("w-[calc(100%-2rem)]");
+    expect(content).not.toHaveClass("w-[calc(100%-40px)]");
+  });
+
   it("applies custom className to DialogContent", () => {
     render(
       <Dialog open={true}>
