@@ -366,7 +366,7 @@ export function ChatFilterPanel({ onClose, onApply }: ChatFilterPanelProps) {
             if (!open) setShowDiscardDialog(false)
           }}
         >
-          <DialogContent size="default" className="w-[400px] max-w-[90vw]">
+          <DialogContent size="default" className="md:w-[400px] max-w-[90vw]">
             <DialogTitle>Discard filter changes?</DialogTitle>
             <DialogDescription>
               You have unsaved filter changes. Do you want to apply them or

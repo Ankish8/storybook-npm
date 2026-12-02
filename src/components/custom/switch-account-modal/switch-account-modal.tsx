@@ -43,7 +43,7 @@ const SwitchAccountModal = React.forwardRef<
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           hideCloseButton
-          className="w-[504px] max-w-none gap-0 overflow-hidden border-semantic-border-layout bg-semantic-bg-primary p-0 shadow-sm"
+          className="md:w-[504px] max-w-none gap-0 overflow-hidden border-semantic-border-layout bg-semantic-bg-primary p-0 shadow-sm"
         >
           <div
             ref={ref}

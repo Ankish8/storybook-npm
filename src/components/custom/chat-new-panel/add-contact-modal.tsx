@@ -47,7 +47,7 @@ function AddNewContactModal({
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent size="default" className="w-[480px] max-w-[90vw] p-0 gap-0" hideCloseButton>
+      <DialogContent size="default" className="md:w-[480px] max-w-[90vw] p-0 gap-0" hideCloseButton>
         <DialogDescription className="sr-only">Add a new contact to start a conversation</DialogDescription>
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4">
