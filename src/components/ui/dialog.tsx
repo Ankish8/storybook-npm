@@ -33,10 +33,10 @@ const dialogContentVariants = cva(
   {
     variants: {
       size: {
-        sm: "w-[calc(100%-40px)] md:w-full max-w-sm",
-        default: "w-[calc(100%-40px)] md:w-full max-w-lg",
-        lg: "w-[calc(100%-40px)] md:w-full max-w-2xl",
-        xl: "w-[calc(100%-40px)] md:w-full max-w-4xl",
+        sm: "w-full max-w-sm",
+        default: "w-full max-w-lg",
+        lg: "w-full max-w-2xl",
+        xl: "w-full max-w-4xl",
         full: "w-[calc(100%-2rem)] h-[calc(100%-2rem)] max-w-none",
       },
     },
