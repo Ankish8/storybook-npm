@@ -1,3 +1,4 @@
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
@@ -368,10 +369,41 @@ export const IconsOnly: Story = {
     <Pagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious href="#" />
+          <PaginationLink href="#" aria-label="Go to previous page">
+            <ChevronLeftIcon className="size-4" />
+          </PaginationLink>
         </PaginationItem>
         <PaginationItem>
-          <PaginationNext href="#" />
+          <PaginationLink href="#" aria-label="Go to next page">
+            <ChevronRightIcon className="size-4" />
+          </PaginationLink>
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  ),
+};
+
+export const IconsWithNumbers: Story = {
+  name: "Icons With Numbers (No Text)",
+  render: () => (
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationLink href="#" aria-label="Go to previous page">
+            <ChevronLeftIcon className="size-4" />
+          </PaginationLink>
+        </PaginationItem>
+        {[1, 2, 3].map((page) => (
+          <PaginationItem key={page}>
+            <PaginationLink href="#" isActive={page === 1}>
+              {page}
+            </PaginationLink>
+          </PaginationItem>
+        ))}
+        <PaginationItem>
+          <PaginationLink href="#" aria-label="Go to next page">
+            <ChevronRightIcon className="size-4" />
+          </PaginationLink>
         </PaginationItem>
       </PaginationContent>
     </Pagination>
