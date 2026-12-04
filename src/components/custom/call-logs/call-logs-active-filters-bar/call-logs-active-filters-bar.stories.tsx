@@ -124,6 +124,7 @@ import { CallLogsActiveFiltersBar } from "@/components/custom/call-logs/call-log
     chips: { control: "object" },
     onRemoveChip: { action: "removeChip" },
     onSaveAsPreset: { action: "saveAsPreset" },
+    saveAsPresetDisabled: { control: "boolean" },
     onClearAll: { action: "clearAll" },
   },
 };
@@ -287,4 +288,28 @@ export const D: Story = {
       },
     },
   },
+};
+
+export const SaveAsPresetDisabled: Story = {
+  name: "Save as Preset disabled",
+  args: {
+    chips: SAMPLE_CHIPS,
+    onRemoveChip: fn(),
+    onSaveAsPreset: fn(),
+    onClearAll: fn(),
+    saveAsPresetDisabled: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Pass `saveAsPresetDisabled` while saved presets are loading or failed to load.",
+      },
+    },
+  },
+  render: (args) => (
+    <RowContainer>
+      <CallLogsActiveFiltersBar {...args} />
+    </RowContainer>
+  ),
 };

@@ -240,6 +240,7 @@ import { CallLogsFilterPanel } from "@/components/custom/call-logs/call-logs-fil
     onClose: { action: "close" },
     onReset: { action: "reset" },
     onSaveAsPreset: { action: "saveAsPreset" },
+    saveAsPresetDisabled: { control: "boolean" },
     onApply: { action: "apply" },
     onValueChange: { action: "valueChange" },
   },
@@ -313,4 +314,26 @@ export const DurationSelected: Story = {
       },
     },
   },
+};
+
+export const SaveAsPresetDisabled: Story = {
+  name: "Save as Preset disabled",
+  args: {
+    resultCount: 20,
+    value: filledFilterValue,
+    saveAsPresetDisabled: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Pass `saveAsPresetDisabled` while saved presets are loading or failed to load.",
+      },
+    },
+  },
+  render: (args) => (
+    <PanelContainer>
+      <CallLogsFilterPanelDemo {...args} />
+    </PanelContainer>
+  ),
 };
