@@ -165,4 +165,13 @@ describe("CallLogsActiveFiltersBar", () => {
     );
     assertNoBootstrapMarginBleed(container);
   });
+
+  it("does not save while saveAsPresetDisabled", () => {
+    const onSaveAsPreset = vi.fn();
+    render(<CallLogsActiveFiltersBar chips={[]} onRemoveChip={vi.fn()} onSaveAsPreset={onSaveAsPreset} saveAsPresetDisabled />);
+    const button = screen.getByRole("button", { name: "Save as Preset" });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(onSaveAsPreset).not.toHaveBeenCalled();
+  });
 });

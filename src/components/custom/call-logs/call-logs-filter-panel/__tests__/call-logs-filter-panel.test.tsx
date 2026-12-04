@@ -285,4 +285,13 @@ describe("CallLogsFilterPanel", () => {
     const { container } = renderPanel();
     assertNoBootstrapMarginBleed(container);
   });
+
+  it("does not save while saveAsPresetDisabled", () => {
+    const onSaveAsPreset = vi.fn();
+    renderPanel({ onSaveAsPreset, saveAsPresetDisabled: true });
+    const button = screen.getByRole("button", { name: "Save as New Preset" });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(onSaveAsPreset).not.toHaveBeenCalled();
+  });
 });

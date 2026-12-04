@@ -19,7 +19,7 @@ const DEFAULT_MAX_VISIBLE_PRESETS = 3;
 const REORDER_ERROR_TEXT =
   "Could not save your tab changes. Please try again.";
 
-/** Shared remove (×) control — hidden until the parent tab/item is hovered or focused. */
+/** Shared remove (×) control — inline tabs hide it until hover/focus only on devices that can hover. */
 function RemoveTabButton({
   label,
   onRemove,
@@ -126,7 +126,7 @@ function TabButton({
         <RemoveTabButton
           label={tab.label}
           onRemove={() => onRemoveTab?.(tab.id)}
-          className="flex md:hidden md:group-hover:flex md:group-focus-within:flex"
+          className="flex [@media(hover)]:hidden [@media(hover)]:group-hover:flex [@media(hover)]:group-focus-within:flex"
         />
       )}
     </button>

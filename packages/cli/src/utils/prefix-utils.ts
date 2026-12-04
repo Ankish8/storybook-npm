@@ -627,8 +627,12 @@ export function prefixClassString(classString: string, prefix: string): string {
       }
 
       if (closeBracket !== -1) {
-        const variant = cls.slice(0, closeBracket + 2)
+        let variant = cls.slice(0, closeBracket + 2)
         let utility = cls.slice(closeBracket + 2)
+        // Further variants (e.g. group-hover:) stay ahead of the prefix too
+        const more = utility.match(/^([a-z][a-z0-9-]*:)+/)?.[0] ?? ''
+        variant += more
+        utility = utility.slice(more.length)
         if (!utility) return cls
 
         const isImportant = utility.startsWith('!')

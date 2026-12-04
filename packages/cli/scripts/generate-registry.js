@@ -758,8 +758,11 @@ function prefixClassString(classString: string, prefix: string): string {
           }
         }
         if (closeBracket !== -1) {
-          const variant = cls.slice(0, closeBracket + 2) // Include ]:
+          let variant = cls.slice(0, closeBracket + 2) // Include ]:
           let utility = cls.slice(closeBracket + 2)
+          const more = utility.match(/^([a-z][a-z0-9-]*:)+/)?.[0] ?? ''
+          variant += more
+          utility = utility.slice(more.length)
           if (!utility) return cls
 
           // Handle ! important modifier: [@media(...)]:!p-0 → [@media(...)]:!tw-p-0

@@ -43,6 +43,8 @@ export interface CallLogsFilterPanelProps extends React.HTMLAttributes<HTMLDivEl
   onReset?: () => void;
   /** Called when "Save as New Preset" is clicked */
   onSaveAsPreset?: () => void;
+  /** Disables "Save as New Preset", e.g. while saved presets are loading or failed to load */
+  saveAsPresetDisabled?: boolean;
   /** Called when "Apply Filter" is clicked */
   onApply?: () => void;
 }

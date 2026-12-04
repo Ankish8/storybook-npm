@@ -26,6 +26,8 @@ export interface CallLogsActiveFiltersBarProps
   onRemoveChip: (id: string) => void;
   /** Called when "Save as Preset" is clicked. Omit to hide that action. */
   onSaveAsPreset?: () => void;
+  /** Disables "Save as Preset", e.g. while saved presets are loading or failed to load */
+  saveAsPresetDisabled?: boolean;
   /** Called when "Clear All" is clicked. Omit to hide that action. */
   onClearAll?: () => void;
 }

@@ -85,6 +85,7 @@ const CallLogsActiveFiltersBar = React.forwardRef(
       chips,
       onRemoveChip,
       onSaveAsPreset,
+      saveAsPresetDisabled = false,
       onClearAll,
       className,
       ...props
@@ -112,7 +113,8 @@ const CallLogsActiveFiltersBar = React.forwardRef(
               <button
                 type="button"
                 onClick={onSaveAsPreset}
-                className="text-sm font-semibold text-semantic-text-link hover:underline"
+                disabled={saveAsPresetDisabled}
+                className="text-sm font-semibold text-semantic-text-link hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline"
               >
                 Save as Preset
               </button>

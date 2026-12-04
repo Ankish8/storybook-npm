@@ -79,16 +79,16 @@ describe("CallLogsViewTabs", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows the remove control on mobile, revealed only on tab hover/focus from md up", () => {
+  it("shows the remove control on touch, revealed only on tab hover/focus on hover-capable devices", () => {
     render(
       <CallLogsViewTabs tabs={baseTabs} activeTabId="all" onTabChange={vi.fn()} />
     );
     const removeControl = screen.getByRole("button", {
       name: "Remove Connected view",
     });
-    expect(removeControl).toHaveClass("flex", "md:hidden");
-    expect(removeControl).toHaveClass("md:group-hover:flex");
-    expect(removeControl).toHaveClass("md:group-focus-within:flex");
+    expect(removeControl).toHaveClass("flex", "[@media(hover)]:hidden");
+    expect(removeControl).toHaveClass("[@media(hover)]:group-hover:flex");
+    expect(removeControl).toHaveClass("[@media(hover)]:group-focus-within:flex");
 
     const tab = screen.getByText("Connected").closest("button");
     expect(tab).toHaveClass("group");

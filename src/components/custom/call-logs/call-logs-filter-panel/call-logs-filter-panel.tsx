@@ -119,6 +119,7 @@ const CallLogsFilterPanel = React.forwardRef(
       onClose,
       onReset,
       onSaveAsPreset,
+      saveAsPresetDisabled = false,
       onApply,
       className,
       ...props
@@ -304,7 +305,7 @@ const CallLogsFilterPanel = React.forwardRef(
             Reset
           </Button>
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <Button type="button" variant="outline" className="h-10" onClick={onSaveAsPreset}>
+            <Button type="button" variant="outline" className="h-10 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-semantic-bg-primary" onClick={onSaveAsPreset} disabled={saveAsPresetDisabled}>
               Save as New Preset
             </Button>
             <Button type="button" variant="default" className="h-10" onClick={onApply}>
