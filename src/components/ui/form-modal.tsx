@@ -99,7 +99,16 @@ const FormModal = React.forwardRef(
 
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent ref={ref} size={size} className={cn(className)}>
+        <DialogContent
+          ref={ref}
+          size={size}
+          className={cn(className)}
+          // No field auto-focus; focus the dialog itself so the focus trap still works
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description && (
