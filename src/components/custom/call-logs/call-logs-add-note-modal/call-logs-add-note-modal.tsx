@@ -76,7 +76,6 @@ const CallLogsAddNoteModal = React.forwardRef(
           maxLength={maxLength}
           rows={4}
           disabled={loading}
-          autoFocus
         />
       </FormModal>
     );

@@ -39,6 +39,8 @@ export interface FormModalProps {
   disableSave?: boolean;
   /** Additional className for the dialog content */
   className?: string;
+  /** Focus the first focusable element on open (default: false) */
+  autoFocus?: boolean;
   /** Size of the dialog */
   size?: "sm" | "default" | "lg" | "xl" | "full";
 }
@@ -85,6 +87,7 @@ const FormModal = React.forwardRef(
       disableSave = false,
       className,
       size = "sm",
+      autoFocus = false,
     }: FormModalProps,
     ref: React.Ref<HTMLDivElement>
   ) => {
@@ -103,8 +106,9 @@ const FormModal = React.forwardRef(
           ref={ref}
           size={size}
           className={cn(className)}
-          // No field auto-focus; focus the dialog itself so the focus trap still works
+          // Unless autoFocus is set, focus the dialog itself so the focus trap still works
           onOpenAutoFocus={(e) => {
+            if (autoFocus) return;
             e.preventDefault();
             (e.currentTarget as HTMLElement).focus();
           }}

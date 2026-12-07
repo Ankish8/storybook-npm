@@ -74,6 +74,10 @@ npx myoperator-ui add form-modal
       control: "text",
       description: "Optional modal description",
     },
+    autoFocus: {
+      control: "boolean",
+      description: "Focus the first focusable element on open (default: false)",
+    },
     saveButtonText: {
       control: "text",
       description: "Text for save button",

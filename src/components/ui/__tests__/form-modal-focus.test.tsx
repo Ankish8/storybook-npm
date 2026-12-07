@@ -11,4 +11,13 @@ describe("FormModal focus", () => {
     );
     expect(screen.getByRole("dialog")).toHaveFocus();
   });
+
+  it("focuses the first input when autoFocus is set", () => {
+    render(
+      <FormModal open onOpenChange={() => {}} title="T" autoFocus>
+        <input aria-label="name" />
+      </FormModal>
+    );
+    expect(screen.getByLabelText("name")).toHaveFocus();
+  });
 });
