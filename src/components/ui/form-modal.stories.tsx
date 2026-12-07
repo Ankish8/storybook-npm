@@ -510,3 +510,18 @@ export const ComplexLayout: Story = {
     );
   },
 };
+
+export const WithAutoFocus: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open with autoFocus</Button>
+        <FormModal open={open} onOpenChange={setOpen} title="Add User" autoFocus>
+          <Input aria-label="Username" placeholder="Enter username" />
+        </FormModal>
+      </>
+    );
+  },
+};
