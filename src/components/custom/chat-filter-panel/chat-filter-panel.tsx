@@ -21,7 +21,7 @@ export interface ChatFilterPanelProps {
   onClose: () => void
   onApply: (assignees: Set<string>, channels: Set<string>) => void
 }
-
+ 
 const COLLAPSED_COUNT = 4
 
 export function ChatFilterPanel({ onClose, onApply }: ChatFilterPanelProps) {
