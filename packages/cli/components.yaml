@@ -1097,17 +1097,30 @@ components:
     mainFile: "attachment-preview.tsx"
 
   audio-media:
-    description: "A waveform-based audio player with play/pause, speed control, and SVG waveform visualization"
+    description: "A waveform-based audio player with play/pause, speed control, download, and internal or externally-controlled playback"
     category: custom
     dependencies:
       - "clsx"
       - "tailwind-merge@^2.6.0"
+      - "lucide-react"
     internalDependencies:
       - dropdown-menu
+      - tooltip
     isMultiFile: true
+    sourceRoot: ui
     directory: "audio-media"
     files:
       - "audio-media.tsx"
+      - "audio-download-button.tsx"
+      - "audio-media-controls.tsx"
+      - "audio-speed-control.tsx"
+      - "audio-waveform.tsx"
+      - "constants.ts"
+      - "controller.ts"
+      - "external-playback-host.tsx"
+      - "internal-playback-host.tsx"
+      - "use-internal-playback.ts"
+      - "utils.ts"
       - "types.ts"
       - "index.ts"
     mainFile: "audio-media.tsx"

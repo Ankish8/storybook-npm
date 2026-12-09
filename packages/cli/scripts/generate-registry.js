@@ -237,7 +237,10 @@ async function readSingleFileComponent(componentName, meta) {
  * Read a multi-file component
  */
 async function readMultiFileComponent(componentName, meta, allComponents) {
-  const componentDir = path.join(CUSTOM_COMPONENTS_DIR, meta.directory)
+  const componentDir = path.join(
+    meta.sourceRoot === 'ui' ? UI_COMPONENTS_DIR : CUSTOM_COMPONENTS_DIR,
+    meta.directory
+  )
 
   if (!fs.existsSync(componentDir)) {
     console.warn(`  Warning: Component directory not found: ${componentDir}`)

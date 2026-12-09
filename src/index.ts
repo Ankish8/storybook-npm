@@ -647,9 +647,23 @@ export type { ImageMediaProps } from "./components/ui/image-media";
 export { VideoMedia } from "./components/custom/video-media";
 export type { VideoMediaProps } from "./components/custom/video-media";
 
-// AudioMedia (Custom)
-export { AudioMedia } from "./components/custom/audio-media";
-export type { AudioMediaProps } from "./components/custom/audio-media";
+// AudioMedia
+export {
+  AudioMedia,
+  formatTime,
+  parseTime,
+  getAudioFileExtension,
+  downloadAudioFile,
+} from "./components/ui/audio-media";
+export type {
+  AudioMediaProps,
+  AudioMediaPlayback,
+  InternalPlayback,
+  ExternalPlayback,
+  ExternalPlaybackState,
+  AudioMediaDownload,
+  AudioMediaTimeDisplay,
+} from "./components/ui/audio-media";
 
 // DocMedia (Custom)
 export { DocMedia } from "./components/custom/doc-media";

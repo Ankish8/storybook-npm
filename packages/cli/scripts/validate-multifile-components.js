@@ -24,6 +24,7 @@ console.log('🔍 Validating multi-file component configurations...\n')
 // Paths
 const configPath = path.join(__dirname, '../components.yaml')
 const customComponentsDir = path.join(__dirname, '../../../src/components/custom')
+const uiComponentsDir = path.join(__dirname, '../../../src/components/ui')
 
 // Read and parse components.yaml
 let config
@@ -72,9 +73,9 @@ for (const [name, meta] of Object.entries(config.components)) {
       }
 
       // Check directory exists
-      const dirPath = path.join(customComponentsDir, meta.directory)
+      const dirPath = path.join(meta.sourceRoot === 'ui' ? uiComponentsDir : customComponentsDir, meta.directory)
       if (!fs.existsSync(dirPath)) {
-        issues.push(`Directory does not exist: src/components/custom/${meta.directory}/`)
+        issues.push(`Directory does not exist: src/components/${meta.sourceRoot === 'ui' ? 'ui' : 'custom'}/${meta.directory}/`)
         hasErrors = true
       } else {
         // Check each file exists
