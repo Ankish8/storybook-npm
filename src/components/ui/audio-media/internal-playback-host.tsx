@@ -17,7 +17,7 @@ const InternalPlaybackHost = React.forwardRef(
         : {
             onDownload:
               download?.onDownload ??
-              (() => downloadAudioFile(src, download?.filename, mimeType)),
+              (() => downloadAudioFile(src, download?.filename)),
             isDownloading: download?.isDownloading,
           };
 

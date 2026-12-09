@@ -9,8 +9,11 @@ interface AudioWaveformProps {
   progress: number;
   playedColor: string;
   unplayedColor: string;
-  /** Absent → inert (not focusable, aria-disabled). */
+  /** Absent → inert (tabindex -1, aria-disabled). */
   onSeek?: (fraction: number) => void;
+  /** Live fraction while dragging; null when idle. */
+  scrub: number | null;
+  onScrubChange: (fraction: number | null) => void;
 }
 
 const AudioWaveform = ({
@@ -20,10 +23,12 @@ const AudioWaveform = ({
   playedColor,
   unplayedColor,
   onSeek,
+  scrub,
+  onScrubChange,
 }: AudioWaveformProps) => {
   const trackRef = React.useRef<HTMLDivElement>(null);
-  // Live fraction while dragging; null when idle.
-  const [scrub, setScrub] = React.useState<number | null>(null);
+  // True between a handled pointerup and its trailing click, so one gesture seeks once.
+  const pointerHandled = React.useRef(false);
   const svgWidth = barCount * (BAR_WIDTH + BAR_GAP) - BAR_GAP;
   const interactive = Boolean(onSeek);
 
@@ -43,12 +48,12 @@ const AudioWaveform = ({
     e.stopPropagation();
     e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    setScrub(fractionFromClientX(e.clientX));
+    onScrubChange(fractionFromClientX(e.clientX));
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (scrub === null) return;
-    setScrub(fractionFromClientX(e.clientX));
+    onScrubChange(fractionFromClientX(e.clientX));
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -57,8 +62,17 @@ const AudioWaveform = ({
     if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    setScrub(null);
+    onScrubChange(null);
+    pointerHandled.current = true;
     commit(f);
+  };
+
+  // Click alone (assistive tech, synthetic clicks) seeks too; it never reaches the bubble.
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    if (!interactive) return;
+    if (pointerHandled.current) pointerHandled.current = false;
+    else commit(fractionFromClientX(e.clientX));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -81,8 +95,8 @@ const AudioWaveform = ({
     <div
       ref={trackRef}
       role="slider"
-      tabIndex={interactive ? 0 : undefined}
-      aria-label="Seek audio position"
+      tabIndex={interactive ? 0 : -1}
+      aria-label="Audio progress"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(filled * 100)}
@@ -90,6 +104,7 @@ const AudioWaveform = ({
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onClick={handleClick}
       onKeyDown={handleKeyDown}
       className={
         interactive

@@ -39,7 +39,7 @@ const AudioDownloadButton = ({ onDownload, isDownloading }: AudioDownloadButtonP
             type="button"
             onClick={handleClick}
             disabled={busy}
-            aria-label="Download audio"
+            aria-label={busy ? "Downloading" : "Download"}
             aria-busy={busy || undefined}
             className="shrink-0 size-[22px] flex items-center justify-center rounded-full bg-black/40 text-white hover:opacity-80 transition-opacity disabled:opacity-60"
           >

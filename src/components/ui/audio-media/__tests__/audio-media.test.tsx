@@ -1,6 +1,6 @@
 import * as React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { AudioMedia } from "..";
 import type { ExternalPlayback } from "..";
 
@@ -76,7 +76,7 @@ describe("AudioMedia external", () => {
     render(<AudioMedia playback={ext()} />);
     const slider = screen.getByRole("slider");
     expect(slider.getAttribute("aria-disabled")).toBe("true");
-    expect(slider.getAttribute("tabindex")).toBeNull();
+    expect(slider.getAttribute("tabindex")).toBe("-1");
   });
 
   it("keyboard seek reports a fraction", () => {
@@ -95,15 +95,14 @@ describe("AudioMedia external", () => {
 
   it("download only with onDownload; busy until promise settles", async () => {
     const { rerender } = render(<AudioMedia playback={ext()} download={{ filename: "a.mp3" }} />);
-    expect(screen.queryByLabelText("Download audio")).toBeNull();
+    expect(screen.queryByLabelText("Download")).toBeNull();
     let resolve!: () => void;
     const onDownload = () => new Promise<void>((r) => (resolve = r));
     rerender(<AudioMedia playback={ext()} download={{ onDownload }} />);
-    const btn = screen.getByLabelText("Download audio") as HTMLButtonElement;
-    fireEvent.click(btn);
-    expect(await screen.findByLabelText("Download audio")).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByLabelText("Download"));
+    expect(await screen.findByLabelText("Downloading")).toHaveProperty("disabled", true);
     resolve();
-    await vi.waitFor(() => expect((screen.getByLabelText("Download audio") as HTMLButtonElement).disabled).toBe(false));
+    await vi.waitFor(() => expect((screen.getByLabelText("Download") as HTMLButtonElement).disabled).toBe(false));
   });
 
   it("forwards ref to root div and merges className", () => {
@@ -152,5 +151,111 @@ describe("AudioMedia internal", () => {
     expect(container.querySelector("audio")).not.toBeNull();
     rerender(<AudioMedia playback={ext()} />);
     expect(container.querySelector("audio")).toBeNull();
+  });
+
+  it("renders <source type> and no src on <audio>", () => {
+    const { container } = render(<AudioMedia playback={internal({ src: "a.ogg", mimeType: "audio/ogg" })} />);
+    const audio = container.querySelector("audio") as HTMLAudioElement;
+    expect(audio.getAttribute("src")).toBeNull();
+    expect(audio.getAttribute("data-testid")).toBe("audio-media-source");
+    const source = audio.querySelector("source");
+    expect(source?.getAttribute("src")).toBe("a.ogg");
+    expect(source?.getAttribute("type")).toBe("audio/ogg");
+  });
+
+  it("resets to the start when playback ends", () => {
+    const { container } = render(<AudioMedia playback={internal()} />);
+    const audio = container.querySelector("audio") as HTMLAudioElement;
+    Object.defineProperty(audio, "duration", { value: 100, configurable: true });
+    fireEvent(audio, new Event("durationchange"));
+    audio.currentTime = 100;
+    fireEvent(audio, new Event("timeupdate"));
+    expect(screen.getByText("1:40 / 1:40")).toBeTruthy();
+    fireEvent(audio, new Event("ended"));
+    expect(audio.currentTime).toBe(0);
+    expect(screen.getByText("0:00 / 1:40")).toBeTruthy();
+    expect(screen.getByRole("slider").getAttribute("aria-valuenow")).toBe("0");
+  });
+
+  it("initialises defaultPlaybackRate on the element", () => {
+    const { container } = render(<AudioMedia playback={internal()} />);
+    fireEvent.click(screen.getByText("1x"));
+    const audio = container.querySelector("audio") as HTMLAudioElement;
+    expect(audio.defaultPlaybackRate).toBe(1);
+  });
+
+  it("pauses on unmount", () => {
+    const { unmount } = render(<AudioMedia playback={internal()} />);
+    (window.HTMLMediaElement.prototype.pause as ReturnType<typeof vi.fn>).mockClear();
+    unmount();
+    expect(window.HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+  });
+
+  it("download default action calls downloadAudioFile(src, filename)", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error("blocked"));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AudioMedia playback={internal({ src: "x/a.mp3" })} download={{ filename: "v.mp3" }} />);
+    fireEvent.click(screen.getByLabelText("Download"));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledWith("x/a.mp3"));
+    vi.unstubAllGlobals();
+  });
+});
+
+// jsdom has no PointerEvent, so clientX must be attached by hand.
+const pointer = (el: Element, type: string, clientX: number) => {
+  const e = createEvent[type as "pointerDown"](el, { pointerId: 1 });
+  Object.defineProperty(e, "clientX", { value: clientX });
+  fireEvent(el, e);
+};
+
+describe("AudioMedia interaction", () => {
+  it("keeps clicks inside the player from reaching the parent", () => {
+    const parent = vi.fn();
+    render(
+      <div onClick={parent}>
+        <AudioMedia playback={ext({ onSeek: vi.fn() })} download={{ onDownload: vi.fn() }} />
+      </div>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    fireEvent.click(screen.getByRole("slider"));
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    expect(parent).not.toHaveBeenCalled();
+  });
+
+  it("a plain click seeks", () => {
+    const onSeek = vi.fn();
+    render(<AudioMedia playback={ext({ onSeek })} />);
+    fireEvent.click(screen.getByRole("slider"));
+    expect(onSeek).toHaveBeenCalledTimes(1);
+  });
+
+  it("scrub shows the pointer position and commits once on release", () => {
+    const onSeek = vi.fn();
+    render(
+      <AudioMedia playback={ext({ onSeek, state: { isPlaying: true, currentTime: 10, duration: 100 } })} />
+    );
+    const slider = screen.getByRole("slider");
+    slider.getBoundingClientRect = () => ({ left: 0, width: 100 }) as DOMRect;
+    pointer(slider, "pointerDown", 20);
+    pointer(slider, "pointerMove", 80);
+    expect(screen.getByText("1:20 / 1:40")).toBeTruthy();
+    expect(onSeek).not.toHaveBeenCalled();
+    pointer(slider, "pointerUp", 80);
+    fireEvent.click(slider, { clientX: 80 });
+    expect(onSeek).toHaveBeenCalledTimes(1);
+    expect(onSeek).toHaveBeenCalledWith(0.8);
+  });
+
+  it("readout sits below the row with 11px text", () => {
+    render(<AudioMedia playback={ext()} />);
+    const p = screen.getByText("0:30 / 1:00");
+    expect(p.className).toContain("text-[11px]");
+    expect(p.style.paddingLeft).toBe("52px");
+    expect(screen.getByRole("button", { name: "Play" }).className).toContain("disabled:cursor-wait");
+  });
+
+  it("waveform is named Audio progress", () => {
+    render(<AudioMedia playback={ext()} />);
+    expect(screen.getByRole("slider", { name: "Audio progress" })).toBeTruthy();
   });
 });

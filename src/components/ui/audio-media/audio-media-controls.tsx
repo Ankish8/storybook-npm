@@ -49,7 +49,11 @@ const AudioMediaControls = React.forwardRef(
     }: AudioMediaControlsProps,
     ref: React.Ref<HTMLDivElement>
   ) => {
-    const { isPlaying, isLoading, currentTime, duration, progress } = controller;
+    const { isPlaying, isLoading, duration, progress } = controller;
+    const [scrub, setScrub] = React.useState<number | null>(null);
+    // While dragging the readout follows the pointer, not the playing position.
+    const currentTime =
+      scrub !== null && duration > 0 ? scrub * duration : controller.currentTime;
 
     const total =
       duration > 0 ? formatTime(duration) : durationFallback;
@@ -86,7 +90,7 @@ const AudioMediaControls = React.forwardRef(
             disabled={isLoading}
             aria-label={isLoading ? "Loading" : isPlaying ? "Pause" : "Play"}
             aria-busy={isLoading || undefined}
-            className="shrink-0 size-10 rounded-full bg-semantic-primary flex items-center justify-center hover:opacity-90 transition-opacity"
+            className="shrink-0 size-10 rounded-full bg-semantic-primary flex items-center justify-center hover:opacity-90 transition-opacity disabled:cursor-wait"
           >
             {isLoading ? (
               <Loader2 className="size-4 animate-spin text-white" aria-hidden="true" />
@@ -113,12 +117,9 @@ const AudioMediaControls = React.forwardRef(
               playedColor={playedColor}
               unplayedColor={unplayedColor}
               onSeek={controller.onSeek}
+              scrub={scrub}
+              onScrubChange={setScrub}
             />
-            {timeLabel && (
-              <p className="m-0 text-[10px] text-semantic-text-muted leading-none mt-1">
-                {timeLabel}
-              </p>
-            )}
           </div>
 
           {showSpeed && (
@@ -135,6 +136,16 @@ const AudioMediaControls = React.forwardRef(
             />
           )}
         </div>
+
+        {timeLabel && (
+          // 52px = 40px play button + 12px gap, so the readout sits under the waveform.
+          <p
+            className="m-0 text-[11px] text-semantic-text-muted leading-none mt-1"
+            style={{ paddingLeft: 52 }}
+          >
+            {timeLabel}
+          </p>
+        )}
       </div>
     );
   }

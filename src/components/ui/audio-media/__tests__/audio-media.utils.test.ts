@@ -40,9 +40,16 @@ describe("readDuration", () => {
 });
 
 describe("getAudioFileExtension", () => {
-  it("prefers mime type, then URL, then mp3", () => {
-    expect(getAudioFileExtension("x/a.mp3", "audio/ogg; codecs=opus")).toBe("ogg");
-    expect(getAudioFileExtension("https://h/a.WAV?x=1")).toBe("wav");
-    expect(getAudioFileExtension("https://h/a")).toBe("mp3");
+  it("maps MIME types, ignoring case and codecs", () => {
+    expect(getAudioFileExtension("audio/ogg; codecs=opus")).toBe("ogg");
+    expect(getAudioFileExtension("AUDIO/WEBM")).toBe("weba");
+    expect(getAudioFileExtension("audio/opus")).toBe("opus");
+    expect(getAudioFileExtension("audio/x-m4a")).toBe("m4a");
+    expect(getAudioFileExtension("audio/amr")).toBe("amr");
+    expect(getAudioFileExtension("audio/3gpp")).toBe("3gp");
+  });
+  it("defaults to mp3", () => {
+    expect(getAudioFileExtension()).toBe("mp3");
+    expect(getAudioFileExtension("audio/unknown")).toBe("mp3");
   });
 });

@@ -29,20 +29,20 @@ const MIME_EXTENSIONS: Record<string, string> = {
   "audio/mpeg": "mp3",
   "audio/mp3": "mp3",
   "audio/ogg": "ogg",
-  "audio/webm": "webm",
+  "audio/opus": "opus",
+  "audio/webm": "weba",
   "audio/wav": "wav",
   "audio/x-wav": "wav",
   "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a",
   "audio/aac": "aac",
+  "audio/amr": "amr",
+  "audio/3gpp": "3gp",
 };
 
-/** File extension for an audio file: from the mime type, else the URL, else "mp3". */
-export const getAudioFileExtension = (src: string, mimeType?: string): string => {
-  const fromMime = mimeType && MIME_EXTENSIONS[mimeType.split(";")[0].trim()];
-  if (fromMime) return fromMime;
-  const match = /\.([a-z0-9]{2,5})$/i.exec(src.split(/[?#]/)[0]);
-  return match ? match[1].toLowerCase() : "mp3";
-};
+/** File extension for a MIME type (case and ;codecs=… ignored). Defaults to "mp3". */
+export const getAudioFileExtension = (mimeType?: string): string =>
+  MIME_EXTENSIONS[(mimeType ?? "").split(";")[0].trim().toLowerCase()] ?? "mp3";
 
 const triggerAnchor = (href: string, filename: string) => {
   const a = document.createElement("a");
@@ -61,12 +61,11 @@ const triggerAnchor = (href: string, filename: string) => {
  */
 export const downloadAudioFile = async (
   src: string,
-  filename?: string,
-  mimeType?: string
+  filename?: string
 ): Promise<void> => {
   const last = decodeURIComponent(src.split(/[?#]/)[0].split("/").pop() ?? "");
   const name =
-    filename || last || `audio.${getAudioFileExtension(src, mimeType)}`;
+    filename || last || "audio.mp3";
   try {
     const res = await fetch(src);
     if (!res.ok) throw new Error(String(res.status));

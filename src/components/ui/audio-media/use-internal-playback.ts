@@ -27,9 +27,14 @@ export const useInternalPlayback = (playback: InternalPlayback) => {
     setDuration(0);
   }, [src, mimeType]);
 
+  // defaultPlaybackRate survives a reload; playbackRate alone resets on load().
   React.useEffect(() => {
-    if (audioRef.current) audioRef.current.playbackRate = rate;
+    const audio = audioRef.current;
+    if (audio) audio.defaultPlaybackRate = audio.playbackRate = rate;
   }, [rate, src, mimeType]);
+
+  // Browsers pause removed media, jsdom does not. Layout cleanup runs before the ref detaches.
+  React.useLayoutEffect(() => () => audioRef.current?.pause(), []);
 
   const syncDuration = (audio: HTMLAudioElement) => {
     const d = readDuration(audio.duration);
@@ -44,15 +49,18 @@ export const useInternalPlayback = (playback: InternalPlayback) => {
 
   const audioProps = {
     ref: audioRef,
-    src,
+    // With a MIME type the <source type> child lets the browser skip unplayable formats.
+    src: mimeType ? undefined : src,
     preload: "metadata" as const,
-    "data-testid": "audio-element",
+    "data-testid": "audio-media-source",
     onLoadedMetadata: (e: React.SyntheticEvent<HTMLAudioElement>) => syncDuration(e.currentTarget),
     onDurationChange: (e: React.SyntheticEvent<HTMLAudioElement>) => syncDuration(e.currentTarget),
     onTimeUpdate: (e: React.SyntheticEvent<HTMLAudioElement>) => setCurrentTime(e.currentTarget.currentTime),
     onWaiting: () => setIsLoading(true),
     onCanPlay: () => setIsLoading(false),
-    onEnded: () => {
+    onEnded: (e: React.SyntheticEvent<HTMLAudioElement>) => {
+      e.currentTarget.currentTime = 0;
+      setCurrentTime(0);
       setIsPlaying(false);
       onPlayChange?.(false);
     },
@@ -66,7 +74,7 @@ export const useInternalPlayback = (playback: InternalPlayback) => {
   const onPlay = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.playbackRate = rate;
+    audio.defaultPlaybackRate = audio.playbackRate = rate;
     setIsPlaying(true);
     onPlayChange?.(true);
     void Promise.resolve(audio.play()).catch(() => {
