@@ -758,10 +758,10 @@ import { Mail } from "lucide-react"
 ---
 
 ### AudioMedia
-> A waveform-based audio player with play/pause, speed control, and SVG waveform visualization
+> A waveform-based audio player with play/pause, speed control, download, and internal or externally-controlled playback
 
 **Install**: `npx myoperator-ui add audio-media`
-**Requires**: `dropdown-menu` (auto-installed)
+**Requires**: `dropdown-menu`, `tooltip` (auto-installed)
 **Type**: Multi-file component
 
 ---
