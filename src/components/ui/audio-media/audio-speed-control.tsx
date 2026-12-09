@@ -1,3 +1,4 @@
+import { cn } from "../../../lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,10 +11,12 @@ import {
 interface AudioSpeedControlProps {
   rate: number;
   options: number[];
+  /** Merged onto the portalled menu (not the trigger). */
+  menuClassName?: string;
   onChange: (rate: number) => void;
 }
 
-const AudioSpeedControl = ({ rate, options, onChange }: AudioSpeedControlProps) => (
+const AudioSpeedControl = ({ rate, options, menuClassName, onChange }: AudioSpeedControlProps) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <button
@@ -26,7 +29,7 @@ const AudioSpeedControl = ({ rate, options, onChange }: AudioSpeedControlProps) 
         </span>
       </button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" className="w-[160px]">
+    <DropdownMenuContent align="end" className={cn("w-[160px]", menuClassName)}>
       <DropdownMenuLabel>Playback Speed</DropdownMenuLabel>
       <DropdownMenuRadioGroup
         value={String(rate)}

@@ -23,6 +23,7 @@ export interface AudioMediaControlsProps
   timeDisplay?: AudioMediaTimeDisplay;
   showSpeedControl?: boolean;
   speedOptions?: number[];
+  speedMenuClassName?: string;
   waveform?: number[];
   barCount?: number;
   playedColor?: string;
@@ -40,6 +41,7 @@ const AudioMediaControls = React.forwardRef(
       timeDisplay = "elapsed-total",
       showSpeedControl = true,
       speedOptions = DEFAULT_SPEED_OPTIONS,
+      speedMenuClassName,
       waveform = DEFAULT_WAVEFORM,
       barCount = 55,
       playedColor = "#27ABB8",
@@ -126,6 +128,7 @@ const AudioMediaControls = React.forwardRef(
             <AudioSpeedControl
               rate={controller.playbackRate as number}
               options={speedOptions}
+              menuClassName={speedMenuClassName}
               onChange={controller.onPlaybackRateChange as (r: number) => void}
             />
           )}

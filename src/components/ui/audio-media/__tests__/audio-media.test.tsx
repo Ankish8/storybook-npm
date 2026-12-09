@@ -1,5 +1,6 @@
 import * as React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { AudioMedia } from "..";
 import type { ExternalPlayback } from "..";
@@ -257,5 +258,36 @@ describe("AudioMedia interaction", () => {
   it("waveform is named Audio progress", () => {
     render(<AudioMedia playback={ext()} />);
     expect(screen.getByRole("slider", { name: "Audio progress" })).toBeTruthy();
+  });
+});
+
+describe("AudioMedia speedMenuClassName", () => {
+  const withRate = ext({ playbackRate: 1, onPlaybackRateChange: vi.fn() });
+  const open = async () => {
+    await userEvent.click(screen.getByText("1x"));
+    return screen.findByRole("menu");
+  };
+
+  it("keeps the default z-index without the prop", async () => {
+    render(<AudioMedia playback={withRate} />);
+    expect((await open()).className).toContain("z-[9999]");
+  });
+
+  it("overrides the z-index on the menu only (external)", async () => {
+    render(<AudioMedia playback={withRate} speedMenuClassName="z-[1000011]" />);
+    const trigger = screen.getByText("1x").closest("button") as HTMLElement;
+    const menu = await open();
+    expect(menu.className).toContain("z-[1000011]");
+    expect(menu.className).not.toContain("z-[9999]");
+    expect(trigger.className).not.toContain("z-[1000011]");
+  });
+
+  it("reaches the menu in internal mode", async () => {
+    render(
+      <AudioMedia playback={{ mode: "internal", src: "a.mp3" }} speedMenuClassName="z-[1000011]" />
+    );
+    const menu = await open();
+    expect(menu.className).toContain("z-[1000011]");
+    expect(menu.className).not.toContain("z-[9999]");
   });
 });

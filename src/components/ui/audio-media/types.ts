@@ -61,6 +61,11 @@ export interface AudioMediaProps
   /** Defaults to true. */
   showSpeedControl?: boolean;
   speedOptions?: number[];
+  /**
+   * Classes for the speed menu, which renders in a portal. Use it to raise
+   * the menu above a host layer, e.g. a drawer with a higher z-index.
+   */
+  speedMenuClassName?: string;
   waveform?: number[];
   /** Defaults to 55. */
   barCount?: number;
